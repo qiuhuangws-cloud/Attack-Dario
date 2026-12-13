@@ -23,8 +23,8 @@ button{transition:transform .13s,background .13s;-webkit-tap-highlight-color:tra
 #intro{top:2.6%;width:100%;transform:rotate(-3deg)}
 h1{margin:0;font:1000 min(9.5vw,8.7dvh) Arial,'Microsoft YaHei',sans-serif;letter-spacing:.02em;color:#fff9df;-webkit-text-stroke:.115em #332236;paint-order:stroke fill;filter:drop-shadow(0 .07em #332236)}
 h1 b{color:#ff5747;font:italic 1000 1.12em Arial;letter-spacing:-.06em;margin:0 .13em 0 .05em}
-#intro p{margin:1.3dvh auto 0;font-size:clamp(14px,2.3dvh,20px)}
-#pony{width:min(47dvh,78vw);left:50%;top:49%;translate:-50% -50%}
+#intro p{width:fit-content;margin:1dvh auto 0;font-size:clamp(14px,2.3dvh,20px)}
+#pony{width:min(39dvh,69vw);left:50%;top:49%;translate:-50% -50%}
 #pony svg{width:100%;overflow:visible}
 #pony :is(path,circle,rect){pointer-events:visiblePainted;cursor:crosshair}
 #pony :is(.mark,.riderEffect,#reins),#pony :is(.mark,.riderEffect,#reins) *{pointer-events:none}
@@ -135,8 +135,8 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  #tools button,#rank{font-size:13px;height:39px;padding:5px 9px}
  #tools :is(#pause,#sound){width:39px;padding:6px}
  #network{font-size:11px;text-align:left}#intro{top:max(10%,65px)}
- #bubble{left:auto;right:6%;top:25%;max-width:68vw;padding:7px 11px}
- #pony{width:min(43dvh,78vw);top:49.5%}
+ #bubble{left:auto;right:5%;top:24%;max-width:60vw;padding:7px 11px}
+ #pony{width:min(36dvh,67vw)}
  #dock{bottom:4dvh;gap:1.9dvh}
  #hud{font-size:14px;top:10px;width:min(68%,calc(100vw - 112px))}
  #notice{bottom:calc(6dvh + clamp(50px,7.9dvh,76px))}
@@ -150,7 +150,7 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
 }
 @media(max-height:680px) and (min-height:521px){
  #dock{gap:10px;bottom:2.7dvh}#intro p{margin-top:6px}
- #pony{width:min(38dvh,72vw);top:47%}#bubble{top:27%}
+ #pony{width:min(34dvh,61vw)}#bubble{top:26%}
 }
 @media(max-height:520px){
  #panel:has(#board:not([hidden])){max-height:94dvh;padding:10px 15px}
@@ -165,7 +165,7 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  #stats,#tools{top:7px;gap:6px}#stats{left:8px}#tools{right:8px}
  #tools button,#rank{height:34px;font-size:12px;padding:4px 7px;gap:3px}
  #tools :is(#pause,#sound){width:34px;padding:5px}
- #network{font-size:10px}#pony{top:48%;width:43dvh}
+ #network{font-size:10px}#pony{width:36dvh}
  #bubble{top:31%;right:6%;left:auto;max-width:24vw;font-size:13px;padding:5px 8px}
  #dock{display:flex;align-items:center;justify-content:center;gap:2.4vw;bottom:3.8dvh}
  #tip{position:absolute;bottom:calc(100% + 8px);font-size:12px;padding:2px 9px}
@@ -217,14 +217,27 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
   <pattern id="rail" width="142" height="120" patternUnits="userSpaceOnUse"><path fill="#fff0bb" stroke="#a57956" stroke-width="4" d="M-3 38H145V55H-3ZM-3 77H145V94H-3ZM52 120V22L65 12L78 22V120"/><path stroke="#d8ad79" stroke-width="6" d="M73 25V119"/></pattern>
   <pattern id="grass" width="246" height="133" patternUnits="userSpaceOnUse"><path fill="none" stroke="#76b646" stroke-width="5" stroke-linecap="round" d="M14 60l8 7 5-13m110 54 6 5 9-11m43-66 6 3"/><path stroke="#ddf677" stroke-width="6" stroke-linecap="round" d="M50 110h17M114 26h9"/><path stroke="#fffbe4" stroke-width="6" stroke-linecap="round" d="M65 39v14m-7-7h14m-12-5 10 10m0-10-10 10"/><circle cx="65" cy="46" r="4" fill="#ffc637"/></pattern>
  </defs>
- <use href="#cloud" transform="translate(55 223) scale(1.2)"/><use href="#cloud" x="1050" y="165"/><use href="#cloud" transform="translate(830 330) scale(.65)"/><use href="#cloud" transform="translate(370 312) scale(.56)"/>
- <path fill="#88c9ac" d="M0 430Q220 345 520 443T1000 393Q1210 320 1400 416V620H0"/>
- <path fill="#afda64" d="M0 369Q330 418 716 497Q1130 335 1400 380V600H0"/>
+ <g id="skyBand">
+  <g id="cloudRow"><use href="#cloud" transform="translate(55 223) scale(1.2)"/><use href="#cloud" x="1050" y="165"/><use href="#cloud" transform="translate(830 330) scale(.65)"/><use href="#cloud" transform="translate(370 312) scale(.56)"/></g>
+  <use href="#cloudRow" x="1400"/>
+ </g>
+ <path id="hills" fill="#88c9ac" d="M0 430C210 352 301 360 520 443S901 410 1000 393S1190 508 1400 430C1610 352 1701 360 1920 443S2301 410 2400 393S2590 508 2800 430V620H0Z"/>
+ <g id="pasture">
+ <path fill="#afda64" d="M0 369C330 369 516 498 716 497S1190 369 1400 369C1730 369 1916 498 2116 497S2590 369 2800 369V600H0Z"/>
+ <g id="farm">
  <use href="#tree" x="145" y="435"/><use href="#tree" transform="translate(194 441) scale(.72)"/><use href="#tree" x="1190" y="415"/><use href="#tree" x="1250" y="420"/>
  <g stroke="#895540" stroke-width="4" stroke-linejoin="round"><path fill="#ffe2a5" d="M928 434V357H1086V421M1012 429V304H1070V424"/><path fill="#ea7646" d="M911 360L942 327H1011V360ZM1000 307L1041 270L1081 307Z"/><path fill="#60444a" d="M1034 345V326Q1041 312 1048 326V345ZM950 395V376H961V395ZM977 395V376H988V395ZM1028 427V394Q1041 370 1054 394V427"/></g>
- <path fill="#72ba57" d="M0 446Q320 379 684 478Q1090 365 1400 446V650H0"/>
- <path fill="url(#rail)" transform="translate(0 420)" d="M0 0H1400V120H0Z"/>
- <path fill="#b7e65b" d="M0 520Q700 558 1400 520V800H0"/><path fill="#9ed94e" d="M0 572Q572 652 1400 548V800H0"/><path fill="url(#grass)" d="M0 540H1400V800H0"/>
+ <path fill="#afda64" d="M800 472Q946 385 1155 430L1155 520H800Z"/>
+ </g>
+ <use href="#farm" x="1400"/>
+ </g>
+ <path id="ridge" fill="#72ba57" d="M0 441C295 441 428 414 684 469S1090 441 1400 441C1695 441 1828 414 2084 469S2490 441 2800 441V650H0Z"/>
+ <g transform="translate(0 420)"><path id="fence" fill="url(#rail)" d="M0 0H1544V120H0Z"/></g>
+ <g id="turf">
+  <path fill="#b7e65b" d="M0 529q350 22 700 0t700 0t700 0t700 0V800H0Z"/>
+  <path fill="#9ed94e" d="M0 582q350 40 700 0t700 0t700 0t700 0V800H0Z"/>
+ </g>
+ <path id="flowers" fill="url(#grass)" d="M0 540H1648V800H0Z"/>
 </svg>
 <div id="intro"><h1>攻击<b>Dario</b>的马</h1><p id="counter"></p></div>
 <div class="free" id="stats"><button id="rank"><svg viewBox="0 0 24 24" fill="#ffc63a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5H2Q2 12 9 12M17 5H22Q22 12 15 12M12 14V20M6 21H18"/><path d="M6 3H18Q18 15 12 15Q6 15 6 3Z"/></svg>排行榜</button><span id="network">离线 · 本机记录</span></div>
@@ -511,7 +524,7 @@ const tools=[
  {id:'whip',icon:'iWhip',name:'鞭子',hit:'啪！',effect:'马惊起跳',bonus:'每 3 连击额外扣 60 亿',colors:['#ffdb28','#fffdee'],line:'马上加急！',riderHit:'一激灵',riderLine:'哎哟！',encore:'刚才那下能重试吗？'}
 ];
 let audio, sound=true, state='intro', frame, valuation, energy, lock, hits, shots, streak, best, phase, until, slowUntil;
-const initialValue=1000,growth=60;
+const initialValue=2500,growth=60;
 let zeroAt=null,rearAt,lowest,chartPeak,historyPoints=[];
 let chain=0,deadline=0,resetTip,eventEnd=0,eventType=-1;
 const resetFace={rider:0,neck:0};
@@ -647,7 +660,7 @@ function impact(e,target,count,damage){
   speech.textContent=rider?quip:count>=50?'我要辞职！':count%4===0?quotes[Math.floor(Math.random()*quotes.length)]:line;
   if(!data&&me.total%15===0&&now>=eventEnd){
    eventType=Math.floor(Math.random()*3);eventEnd=now+5000;
-   hint(['长连击 · 5 秒内连击不断','马休息 · 5 秒内不再躲闪','加倍特效 · 持续 5 秒'][eventType]);
+   hint(['长连击 · 5 秒内连击不断','稳步跑 · 5 秒内受击不晃动','加倍特效 · 持续 5 秒'][eventType]);
   }
   popAt(r.left+r.width*(rider?-.08:.8),r.top+r.height*(rider ? .56 : .18),word+' × '+count,target.id);
  }else{
@@ -1862,25 +1875,80 @@ function hud(){
 let rangeX,ground,unit,steps,stride,clearance,centerX,gravity;
 let takeoff,flight,nextLeap,lastStep,wasAirborne;
 const tau=2*Math.PI;
+// 无限模式用马身坐标累计路程。近处草地和马蹄共用这段路程，避免变速时打滑。
+const scenery=[
+ ['skyBand',.045,1400],['hills',.12,1400],['pasture',.25,1400],
+ ['ridge',.38,1400],['fence',.68,142],['turf',.83,1400],['flowers',1,246]
+];
+const trail={};
+let sceneScale,followRoom,sideBubble;
+function scrollScene(distance){
+ for(const [id,factor,period] of scenery){
+  $(id).setAttribute('transform','translate('+(-(distance*factor%period))+' 0)');
+ }
+}
 function measureField(){
  const free=state==='intro',h=game.clientHeight;
  const bottom=$(free?'dock':'notice').getBoundingClientRect().top;
  unit=pony.getBoundingClientRect().width/324;
- ground=Math.min(h*(free ? .71 : .755),bottom-Math.max(12,h*.038));
+ ground=Math.min(h*(free ? .72 : .755),bottom-Math.max(12,h*.038));
  pony.style.top=(ground-(244-103)*unit)+'px';
  centerX=game.clientWidth/2;
- gravity=2.72*h;
+ gravity=(free?2.1:2.72)*h;
  rangeX=Math.max(0,centerX-172*unit-6);
- steps=Math.max(2,Math.round(2*rangeX/(206*unit)));
- stride=2*rangeX/(steps*unit);
- clearance=Math.max(0,ground-$('hud').getBoundingClientRect().bottom-325*unit-13);
+ if(free){
+  stride=206;
+  sceneScale=Math.max(game.clientWidth/1400,h/800);
+  followRoom=Math.min(1,rangeX/(unit*72));
+  sideBubble=h<=520||(game.clientWidth>880&&game.clientWidth>h);
+  // 窄屏气泡位于马耳上方，卷发位于计数器下方。
+  const hairLimit=$('counter').getBoundingClientRect().bottom+342*unit;
+  const earLimit=sideBubble?0:$('bubble').getBoundingClientRect().bottom+252*unit;
+  clearance=Math.max(0,ground-Math.max(hairLimit,earLimit)-8);
+ }else{
+  steps=Math.max(2,Math.round(2*rangeX/(206*unit)));
+  stride=2*rangeX/(steps*unit);
+  clearance=Math.max(0,ground-$('hud').getBoundingClientRect().bottom-325*unit-13);
+ }
+}
+function startTrail(){
+ measureField();
+ const speed=1.45+Math.random()*.85;
+ Object.assign(trail,{last:performance.now(),time:0,cycle:0,scroll:0,offset:0,speed,target:speed,change:1+Math.random()});
+ takeoff=-2;flight=.6;nextLeap=1.15+Math.random()*1.5;
+ lastStep=0;wasAirborne=false;
+ tick(trail.last);
+}
+function advanceTrail(now){
+ const dt=Math.min(.1,Math.max(0,(now-trail.last)/1000));
+ trail.last=now;
+ trail.time+=dt;
+ if(trail.time>=trail.change){
+  trail.target=trail.speed<2 ? 2.2+Math.random()*.72 : 1.18+Math.random()*.64;
+  trail.change=trail.time+1.4+Math.random()*2.1;
+ }
+ // 起跳后保持水平速度，落地后再平滑变速。
+ const inAir=trail.time>=takeoff&&trail.time<takeoff+flight;
+ if(!inAir)trail.speed+=(trail.target-trail.speed)*(1-Math.exp(-dt/.46));
+ const step=trail.speed*dt,oldOffset=trail.offset;
+ trail.cycle+=step;
+ const targetX=(trail.speed-2.35)*56*followRoom;
+ trail.offset+=(targetX-oldOffset)*(1-Math.exp(-dt/.45));
+ trail.scroll+=(stride*step-(trail.offset-oldOffset))*unit/sceneScale;
+ scrollScene(trail.scroll);
+ if(trail.time>=nextLeap){
+  takeoff=trail.time+.18;
+  const height=Math.min(clearance,game.clientHeight*.15)*(.47+Math.random()*.53);
+  flight=Math.sqrt(8*Math.max(1,height)/gravity);
+  nextLeap=takeoff+flight+1.25+Math.random()*2.85;
+ }
 }
 function dust(x,direction,n){
  for(let i=0;i<n;i++){
   const puff=document.createElement('span');
   puff.className='dust';puff.style.left=x+'px';puff.style.top=ground-4+'px';
   game.insertBefore(puff,pony);
-  const dx=direction*(18+i*10)*unit,dy=(i%3+1)*10*unit;
+  const dx=(direction*(18+i*10)-(state==='intro'?trail.speed*stride*.22:0))*unit,dy=(i%3+1)*10*unit;
   puff.animate([{transform:'scale(.4)'},{transform:'translate('+dx+'px,-'+dy+'px) scale(1.25)',opacity:0}],{duration:300+i*44}).onfinish=()=>puff.remove();
  }
 }
@@ -1892,7 +1960,7 @@ const limbs=[
  {root:180,foot:187,beat:.69,front:true}
 ];
 for(const leg of $('legs').children)leg.lastElementChild.setAttribute('d','M-10 -19L8 -19L14 -6Q16 -2.5 10 -2.5H-10Q-15 -2.5 -13 -8Z');
-function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw,rear){
+function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,rear){
  for(let i=0;i<4;i++){
   const {root,foot,beat,front}=limbs[i];
   const q=(cycle+1-beat)%1;
@@ -1902,7 +1970,6 @@ function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw,rear){
   const fold=Math.sin(Math.PI*swing)**2;
   let x=foot+(root-foot+reach)*run;
   let lift=(front?29:24)*fold*run;
-  if(i===3){lift+=paw*12;x+=paw*9}
   const stretch=front?(-31+66*airPhase):(-46+46*airPhase);
   const offset=(front?1:-1)*(i<2?-12:12);
   x+=tuck*(root+stretch+offset-x);
@@ -1950,34 +2017,34 @@ function ride(t){
   const stamp=Math.max(0,1-elapsed/.28);
   $('stamp').style.transform='rotate(-11deg) scale('+(1+stamp*stamp*.65)+')';
  }
- const dir=lap%2?-1:1;
- // 两端减速掉头，中段匀速奔跑。
+ const dir=free?1:lap%2?-1:1;
+ // 只在限时模式折返。无限模式的镜头始终跟着向右奔跑的马。
  const turn=.11;
  const s=(p<turn?p*p/(2*turn):p>1-turn?1-turn-(1-p)**2/(2*turn):p-turn/2)/(1-turn);
- const run=Math.min(1,p/turn,(1-p)/turn)*(broke?Math.min(1,trot(age)*1.75):1);
- const x=free?0:dir*rangeX*(2*s-1);
- const cycle=s*steps,angle=tau*cycle;
- const lead=free?-2:t-takeoff;
- const u=free?0:Math.min(1,Math.max(0,lead/flight));
+ const run=free?1:Math.min(1,p/turn,(1-p)/turn)*(broke?Math.min(1,trot(age)*1.75):1);
+ const x=free?trail.offset*unit:dir*rangeX*(2*s-1);
+ const cycle=free?trail.cycle:s*steps,angle=tau*cycle;
+ const lead=t-takeoff;
+ const u=Math.min(1,Math.max(0,lead/flight));
  const arc=4*u*(1-u),airborne=arc>0;
  // 匀重力抛物线，顶点不超过顶部计分区下方的净空。
- const height=free?0:Math.min(clearance,gravity*flight*flight/8)*arc;
+ const height=Math.min(clearance,gravity*flight*flight/8)*arc;
  const gather=lead<0&&lead>-.18?Math.sin(Math.PI*(lead+.18)/.18):0;
- const landing=free?-1:lead-flight;
+ const landing=lead-flight;
  const compress=landing>=0&&landing<.22?Math.sin(Math.PI*landing/.22):0;
  const tuck=Math.min(1,arc*1.65);
  const gait=run*(1-tuck);
  const breath=Math.sin(t*2.7);
  const bodyY=-3+breath*1.3+gait*(4*Math.sin(angle)-2)+8*(gather+compress)-13*rear;
  const pitch=gait*3.4*Math.cos(angle)+3*gather-12*Math.sin(tau*u)*arc+4*compress-22*rear;
- const paw=free?Math.max(0,Math.cos(t*1.35))**18:0;
- const mode=free?'idle':airborne?'air':gather?'gather':compress?'land':'run';
+ const mode=airborne?'air':gather?'gather':compress?'land':'run';
  if(pony.dataset.pose!==mode)pony.dataset.pose=mode;
  pony.style.transform='translate('+x+'px,'+(-height)+'px) scaleX('+dir+')';
+ if(free)$('bubble').style.translate=sideBubble?x+'px '+(-height*.42)+'px':'none';
  $('shadow').setAttribute('cy',244+height/unit);
  $('shadow').setAttribute('rx',105-36*arc);
  $('shadow').setAttribute('opacity',.32-.19*arc);
- stridePose(cycle,gait,bodyY,pitch,tuck,u,paw,rear);
+ stridePose(cycle,gait,bodyY,pitch,tuck,u,rear);
  pose('torso',0,bodyY,pitch,121,182);
  const flick=Math.max(0,Math.sin(t*2.1))**9;
  pose('tail',0,0,(8*breath+24*flick+run*22+gait*9*Math.sin(angle-.6)+16*arc)*(1-slump)-28*slump,65,157);
@@ -2004,14 +2071,12 @@ function ride(t){
  pose('riderLook',free?2.8*glance:1.5,free?1.4*breath:arc*3-1,0,0,0);
  pose('horseLook',free?5*Math.sin(t*1.2):2*run,arc*6-2*gather,0,0,0);
  reins(21-10*run+3*breath-9*arc,slump);
- if(!free){
-  const step=lap*steps+Math.floor(cycle);
-  const center=centerX+x;
-  if(wasAirborne&&!airborne){
-   dust(center+58*unit,1,4);dust(center-37*unit,-1,3);
-  }else if(step!==lastStep&&!airborne&&run>.4) dust(center-dir*72*unit,-dir,2);
-  lastStep=step;wasAirborne=airborne;
- }
+ const step=free?Math.floor(cycle):lap*steps+Math.floor(cycle);
+ const center=centerX+x;
+ if(wasAirborne&&!airborne){
+  dust(center+58*unit,1,4);dust(center-37*unit,-1,3);
+ }else if(step!==lastStep&&!airborne&&run>.4) dust(center-dir*72*unit,-dir,2);
+ lastStep=step;wasAirborne=airborne;
 }
 window.addEventListener('resize',()=>{if(state==='intro'||state==='playing')measureField()});
 function update(now){
@@ -2028,7 +2093,7 @@ function update(now){
  return true;
 }
 function tick(now){
- if(state==='intro')ride(now/1000);
+ if(state==='intro'){advanceTrail(now);ride(trail.time)}
  else{
   if(state!=='playing'||!update(now))return;
   ride(time);hud();
@@ -2070,14 +2135,15 @@ function clearPose(){
 }
 $('home').onclick=()=>{
  state='intro';zeroAt=null;game.className='';clearPose();pony.removeAttribute('style');
- measureField();tick(performance.now());
+ startTrail();
  chain=deadline=0;if(!data)eventEnd=0;hint('无限解压 · 点 Dario 或马');
 };
 $('challenge').onclick=$('go').onclick=()=>{
  silence();
  cancelAnimationFrame(frame);clearPose();clearTimeout(resetTip);
- game.querySelectorAll('.pop,.particle,.crack').forEach(el=>el.remove());
+ game.querySelectorAll('.pop,.particle,.crack,.dust').forEach(el=>el.remove());
  if(state!=='paused'){
+  scrollScene(0);
   time=shots=hits=streak=best=lock=slowUntil=0;energy=5;
   zeroAt=null;valuation=lowest=chartPeak=initialValue;historyPoints=[];markPrice(0);
   phase=.06;nextLeap=.34;takeoff=-2;flight=.7;lastStep=0;wasAirborne=false;
@@ -2144,7 +2210,7 @@ function credit(count){
 function showNetwork(){
  if(!data)return;
  const region=currentRegion();
- $('network').textContent=data.online+' 人在线 · '+(region==='未选择'?'地区未识别':region)+' · '+['长连击','马休息','双倍特效'][eventType];
+ $('network').textContent=data.online+' 人在线 · '+(region==='未选择'?'地区未识别':region)+' · '+['长连击','稳步跑','双倍特效'][eventType];
 }
 regionSelect.onchange=()=>{
  me.region=regionSelect.value;save();showNetwork();renderBoard();
@@ -2224,7 +2290,7 @@ async function sync(){
  }
 }
 toolbar();counter();save();
-measureField();tick(performance.now());
+startTrail();
 if(location.pathname==='/leaderboard')showPanel(true);
 else if(hosted){$('network').textContent='连接牧场中…';sync()}
 if(hosted){
