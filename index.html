@@ -19,7 +19,7 @@ button{transition:transform .13s,background .13s;-webkit-tap-highlight-color:tra
 #tools button,#rank{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:5px 13px;border-radius:15px;font-size:15px}
 #tools :is(#pause,#sound){width:44px;padding:8px;border-radius:50%}
 #tools svg,#rank svg{width:23px;height:23px}
-#network{font-size:12px;color:#253549}
+#network{font-size:12px;color:#253549;max-width:min(26vw,275px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #intro{top:2.6%;width:100%;transform:rotate(-3deg)}
 h1{margin:0;font:1000 min(9.5vw,8.7dvh) Arial,'Microsoft YaHei',sans-serif;letter-spacing:.02em;color:#fff9df;-webkit-text-stroke:.115em #332236;paint-order:stroke fill;filter:drop-shadow(0 .07em #332236)}
 h1 b{color:#ff5747;font:italic 1000 1.12em Arial;letter-spacing:-.06em;margin:0 .13em 0 .05em}
@@ -91,7 +91,24 @@ h1 b{color:#ff5747;font:italic 1000 1.12em Arial;letter-spacing:-.06em;margin:0 
 #menu button+button{margin-left:6px}
 #go{font-size:clamp(16px,4vw,20px)}
 dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;color:inherit;background:#fffae9;text-align:center;box-shadow:0 7px;max-height:88dvh;overscroll-behavior:contain}dialog::backdrop{background:#271c3966}h2{font-size:21px;margin:6px 0 18px}#close{float:right}dialog button,select{margin:4px 1px;background:white;color:inherit;border:2px solid;font:bold 14px inherit}select{max-width:48%;font-size:14px}#records,#rows{line-height:1.85;text-align:left;font-size:15px;white-space:pre-line}#rows div{display:flex;justify-content:space-between;border-bottom:1px dashed #ac946e}#card{width:100%;border-radius:15px}
-#board label{display:flex;align-items:center;justify-content:space-between;padding:0 4%}#board label select{width:74%;max-width:none}#board small{display:block;margin-top:12px}#board select{font-family:inherit}#status{overflow-wrap:anywhere}
+#panel:has(#board:not([hidden])){padding:19px clamp(14px,4vw,22px) 16px}
+#panel:has(#board:not([hidden])) #title{margin:7px 40px 8px;font-size:23px}
+#panel:has(#board:not([hidden])) #close{margin:0;padding:6px 10px}
+#status{margin:0 0 17px;font-size:14px;color:#674e48;line-height:1.55}
+#board label{display:flex;align-items:center;gap:12px;font-size:15px}
+#region{flex:1;min-width:0;max-width:none;margin:0;font:inherit;height:41px;padding:4px 9px;background:#fffef9}
+#days{display:flex;margin:15px 0 10px;background:#39263e;padding:4px;border-radius:22px}
+#days button{flex:1;font:inherit;font-size:14px;margin:0;padding:7px 0;box-shadow:none;color:#fff9e4;background:none;border:0;border-radius:18px;transition:none}
+#days button[aria-pressed=true]{color:#332236;background:#ffda45}
+#rows{max-height:35dvh;overflow-y:auto;overscroll-behavior:contain}
+#rows div{display:flex;gap:9px;align-items:center;padding:7px 6px;line-height:1.4;min-height:41px;border-bottom:1px dashed #d9bf97}
+#rows .position{flex:none;text-align:center;width:26px;height:26px;line-height:26px;border-radius:50%;background:#eadcc4;font-size:13px}
+#rows div:first-child .position{background:#ffcf37}#rows div:nth-child(2) .position{background:#d5dfec}#rows div:nth-child(3) .position{background:#f3b886}
+#rows .mine{background:#fff0af;border-radius:10px}
+#rows b{margin-left:auto;font-variant-numeric:tabular-nums}
+#rows .empty{text-align:center;margin:20px 0;font-size:15px}
+#board small{display:block;margin-top:12px;line-height:1.55;font-size:12px;color:#6d5348}
+@media(max-width:880px),(max-aspect-ratio:1/1){#network{max-width:80vw}}
 .pop{font-size:clamp(18px,3.1dvh,29px);color:white;paint-order:stroke fill;-webkit-text-stroke:5px #332236;animation:pop .58s both;z-index:2;white-space:nowrap}
 .pop[data-for=rider]{color:#ffe066}
 @keyframes pop{from{transform:translate(-50%,-20%) scale(.65)}38%{transform:translate(-50%,-105%) scale(1.12)}to{transform:translate(-50%,-240%);opacity:0}}
@@ -120,6 +137,14 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  #pony{width:min(38dvh,72vw);top:47%}#bubble{top:27%}
 }
 @media(max-height:520px){
+ #panel:has(#board:not([hidden])){max-height:94dvh;padding:10px 15px}
+ #panel:has(#board:not([hidden])) #title{font-size:18px;margin:0 38px 1px}
+ #status{font-size:12px;margin:0 0 5px}
+ #region{height:34px;padding:3px 7px;font-size:14px}
+ #days{margin:7px 0 4px;padding:3px}#days button{padding:5px 0;font-size:13px}
+ #rows{max-height:calc(94dvh - 200px)}
+ #rows div{min-height:33px;padding:3px 6px;font-size:14px}
+ #board small{margin-top:5px;line-height:1.35}
  #intro{top:3%}#intro p{font-size:12px;margin-top:5px}
  #stats,#tools{top:7px;gap:6px}#stats{left:8px}#tools{right:8px}
  #tools button,#rank{height:34px;font-size:12px;padding:4px 7px;gap:3px}
@@ -404,9 +429,17 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
 </main>
 <dialog id="panel"><button id="close" aria-label="关闭">✕</button><h2 id="title"></h2>
  <section id="history"><div id="records"></div><button id="share">复制战报</button><button id="image">保存战绩图</button><canvas id="card" width="720" height="640" hidden></canvas></section>
- <section id="board"><p id="status"></p><label>阵营 <select id="team"></select></label><label> 地区 <select id="region"></select></label><hr>
- <select id="group" aria-label="榜单"><option value="team">阵营榜</option><option value="region">地区榜</option><option value="player">个人榜</option></select>
- <select id="days" aria-label="时间"><option value="1">今日</option><option value="7">近七天</option><option value="0">历史累计</option></select><div id="rows"></div><small>按命中数排名 · 北京时间 · 榜单定期刷新<br>在线人数按最近 30 秒活跃的浏览器计<br>阵营与地区自选，变更仅影响之后的命中</small></section>
+ <section id="board">
+  <p id="status" title="在线人数按最近 30 秒活跃的浏览器统计"></p>
+  <label>我的地区<select id="region"><option value="自动">自动识别</option></select></label>
+  <div id="days" role="group" aria-label="统计时间">
+   <button data-days="1" aria-pressed="true">今日</button>
+   <button data-days="7" aria-pressed="false">近七天</button>
+   <button data-days="0" aria-pressed="false">历史累计</button>
+  </div>
+  <div id="rows" aria-live="polite"></div>
+  <small>按命中次数排名 · 北京时间<br>地区可手选，更改只影响之后的命中。</small>
+ </section>
 </dialog>
 <script>
 const $=id=>document.getElementById(id), game=$('game'), pony=$('pony');
@@ -422,8 +455,12 @@ const resetFace={rider:0,neck:0};
 
 const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-const me={total:0,attempts:0,record:0,wins:0,fast:0,limits:0,perfect:false,item:'egg',minuteBest:0,knockouts:0,team:'散户',region:'未选择',queue:[],id:uid()};
+const me={total:0,attempts:0,record:0,wins:0,fast:0,limits:0,perfect:false,item:'egg',minuteBest:0,knockouts:0,region:'自动',queue:[],id:uid()};
 try{Object.assign(me,JSON.parse(localStorage.getItem('pasture2')))}catch{$('network').textContent='本次会话 · 未保存'}
+// 沿用旧存档的手选地区、成绩和待同步批次。
+if(me.region==='未选择')me.region='自动';
+delete me.team;
+for(const batch of me.queue)delete batch.team;
 function save(){try{localStorage.setItem('pasture2',JSON.stringify(me))}catch{$('network').textContent='本次会话 · 未保存'}}
 function today(){if(me.day!==day()){me.day=day();me.today=0}}
 function badges(){return [['初次申诉',me.total>0],['你问你马呢',me.total>=100],['Pro 用户',me.total>=200],['Max 5x',me.total>=1000],['Max 20x',me.total>=4000],['429 受害者',me.limits>=10],['AI 安全专家',me.record>=50],['首席马匹研究员',me.total>=10000],['开源之光',me.perfect]]}
@@ -453,7 +490,7 @@ function toolbar(){
 $('endless').onclick=()=>hint('无限解压 · 点 Dario 或马');
 
 function showPanel(board){
- today();$('title').textContent=board?'牧场排行榜':'我的申诉记录';$('history').hidden=board;$('board').hidden=!board;
+ today();$('title').textContent=board?'地区排行榜':'我的申诉记录';$('history').hidden=board;$('board').hidden=!board;
  $('card').hidden=true;$('share').textContent='复制战报';
  if(!board){
   const earned=badges().filter(b=>b[1]).map(b=>b[0]);
@@ -835,6 +872,10 @@ game.onpointerdown=e=>{
 
 const hosted=location.protocol.startsWith('http');
 const boardOpen=()=>$('panel').open&&!$('board').hidden;
+const regionSelect=$('region');
+let days=1,regionsReady=false;
+if(me.region!=='自动')regionSelect.add(new Option(me.region,me.region,true,true));
+const currentRegion=()=>me.region==='自动'?(data?.autoRegion||'未选择'):me.region;
 let data=null,busy=false,inflight=null,syncAgain=false,syncTimer;
 let retryAt=0,failed=false;
 function counter(){
@@ -844,42 +885,57 @@ function credit(count){
  today();me.total++;me.today++;me.record=Math.max(me.record,count);
  if(hosted){
   const prev=me.queue.at(-1);
-  if(prev&&prev!==inflight&&!prev.sent&&prev.team===me.team&&prev.region===me.region&&prev.n<100)prev.n++;
-  else me.queue.push({key:uid(),team:me.team,region:me.region,n:1});
+  const region=me.region==='自动'?(data?.autoRegion||'自动'):me.region;
+  if(prev&&prev!==inflight&&!prev.sent&&prev.region===region&&prev.n<100)prev.n++;
+  else me.queue.push({key:uid(),region,n:1});
   if(me.queue.at(-1).n===100)sync();
  }
  counter();save();
 }
-for(const [field,values] of Object.entries({team:'散户,Claude Pro,Claude Max,Claude Code,API 用户,被封号用户,ChatGPT,Gemini,DeepSeek,本地模型',region:'未选择,中国,美国,日本,新加坡,韩国,英国,德国,法国,加拿大,澳大利亚,印度,意大利,巴西,马来西亚,其他'})){
- const select=$(field);
- for(const v of values.split(','))select.add(new Option(v,v));
- select.value=me[field];select.onchange=()=>{me[field]=select.value;save();renderBoard()};
+function showNetwork(){
+ if(!data)return;
+ const region=currentRegion();
+ $('network').textContent=data.online+' 人在线 · '+(region==='未选择'?'地区未识别':region)+' · '+['长连击','马休息','双倍特效'][eventType];
 }
+regionSelect.onchange=()=>{
+ me.region=regionSelect.value;save();showNetwork();renderBoard();
+};
 function renderBoard(){
- $('status').textContent=data?`全服 ${data.total} 次 · ${data.online} 人在线 · 我是 ${data.alias}`:failed?'榜单暂不可用，稍后自动重试。可以继续玩。':hosted?'等待连接牧场服务…':'离线模式 · 启动 server.py 可参与共享榜单';
+ $('status').textContent=data?`全服 ${data.total.toLocaleString()} 次命中 · ${data.online} 人在线`:failed?'榜单暂不可用，稍后自动重试。可以继续玩。':hosted?'等待连接牧场服务…':'离线模式 · 启动 server.py 可参与共享榜单';
+ regionSelect.disabled=!regionsReady;
+ if(data)regionSelect.options[0].textContent=data.autoRegion==='未选择'?'未识别 · 可手选':'自动识别 · '+data.autoRegion;
  $('rows').replaceChildren();
- const group=$('group').value,rows=data?.boards?.[$('days').value]?.[group];
+ const rows=data?.boards?.[days]?.region;
  if(!rows){
   if(data)$('rows').textContent='正在获取榜单…';
   return;
  }
- if(!rows.length)$('rows').textContent='还没有记录，来投第一颗番茄吧！';
+ if(!rows.length){
+  const empty=document.createElement('p');empty.className='empty';
+  empty.textContent='还没有记录，来投第一颗番茄吧！';$('rows').append(empty);
+ }
  rows.forEach(([name,n],i)=>{
-  const row=document.createElement('div'),value=document.createElement('b');
-  row.textContent=`${i+1}. ${name}`+((group==='player'?data.alias:me[group])===name?' ★':'');
-  value.textContent=n.toLocaleString();row.append(value);$('rows').append(row);
+  const row=document.createElement('div'),position=document.createElement('span'),value=document.createElement('b');
+  position.className='position';position.textContent=i+1;
+  if(name===currentRegion()&&name!=='未选择')row.className='mine';
+  value.textContent=n.toLocaleString()+' 次';row.append(position,name==='未选择'?'未指定地区':name,value);$('rows').append(row);
  });
 }
-$('group').onchange=$('days').onchange=()=>{
+$('days').onclick=e=>{
+ const button=e.target.closest('button');
+ if(!button||Number(button.dataset.days)===days)return;
+ days=Number(button.dataset.days);
+ for(const choice of $('days').children)choice.setAttribute('aria-pressed',choice===button);
+ $('rows').scrollTop=0;
  renderBoard();
- if(busy||!data?.boards?.[$('days').value]?.[$('group').value])sync();
+ if(busy||!data?.boards?.[days]?.region)sync();
 };
 async function sync(){
  if(!hosted||Date.now()<retryAt)return;
  if(busy){syncAgain=true;return}
  clearTimeout(syncTimer);
  const detail=boardOpen();
- const group=$('group').value,days=Number($('days').value);
+ const requestedDays=days,needRegions=detail&&!regionsReady;
  const queued=me.queue.length;
  busy=true;inflight=me.queue[0];
  if(inflight){
@@ -888,19 +944,23 @@ async function sync(){
   save();
  }
  try{
-  const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,batch:inflight,detail,group,days}),keepalive:true,signal:AbortSignal.timeout(6000)});
+  const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,batch:inflight,detail,days:requestedDays,needRegions}),keepalive:true,signal:AbortSignal.timeout(6000)});
   if(!res.ok)throw Error('榜单请求失败 '+res.status);
   const result=await res.json();
-  if(!Number.isSafeInteger(result.total)||!Number.isSafeInteger(result.online)||!Number.isSafeInteger(result.now)||typeof result.alias!=='string'||(detail&&!Array.isArray(result.boards?.[days]?.[group])))throw Error('排行榜数据不完整');
+  if(!Number.isSafeInteger(result.total)||!Number.isSafeInteger(result.online)||!Number.isSafeInteger(result.now)||typeof result.autoRegion!=='string'||(detail&&!Array.isArray(result.boards?.[requestedDays]?.region)))throw Error('排行榜数据不完整');
+  if(needRegions){
+   if(!Array.isArray(result.regions)||!result.regions.length)throw Error('地区选项缺失');
+   regionSelect.replaceChildren(new Option('自动识别','自动'),...result.regions.map(name=>new Option(name,name)));
+   regionSelect.value=me.region;regionsReady=true;
+  }
   data=result;failed=false;retryAt=0;
   if(inflight){me.queue.shift();save()}
   if(result.expired)hint('超过 7 天的旧批次保留本机记录，不重复上榜');
-  $('network').textContent=`${data.online} 人在线 · ${me.team}`;
   const period=Math.floor(data.now/30);
   if(sync.period!==period){
    sync.period=period;eventType=period%3;eventEnd=performance.now()+(30-data.now%30)*1000;
   }
-  $('network').textContent+= ' · '+['长连击','马休息','双倍特效'][eventType];
+  showNetwork();
  }catch(error){
   data=null;retryAt=Date.now()+(failed?60000:20000);failed=true;
   $('network').textContent='榜单未连接 · 稍后重试';
