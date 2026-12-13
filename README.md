@@ -11,6 +11,15 @@
 * **估值归零**　首次归零触发一次破产动画。Dario 抱头落泪，马扬蹄后垂头慢走。本局估值保持为零，命中和连击继续累计。满 60 秒后展示本局成绩，不判输赢。
 * **战绩**　个人纪录和成就保存在当前浏览器，可以复制战报或保存战绩图。
 
+## 音效来源
+
+游戏使用以下 [Creative Commons Zero 1.0（CC0）](https://creativecommons.org/publicdomain/zero/1.0/) 录音片段。人声为角色配音素材。音频经过裁剪、滤波、淡入淡出和音量调整，嵌入网页，离线也可播放。右上角的扬声器可以随时静音。
+
+* 惊呼和叹气选自 sketchygio 的 [Male_Grunts.aiff](https://freesound.org/people/sketchygio/sounds/144907/)。
+* 连击时的轻笑选自 moxobna 的 [manlaugh.wav](https://freesound.org/people/moxobna/sounds/44884/)。
+* 马嘶和蹄声选自 foxen10 的 [Horse_Whinny.wav](https://freesound.org/people/foxen10/sounds/149024/)。
+* 马的喷鼻声选自 o_ciz 的 [Horse(snort)_3.wav](https://freesound.org/people/o_ciz/sounds/475483/)。
+
 ## 本机试玩
 
 双击 `index.html` 可以离线游玩。要测试共享榜单，在仓库根目录运行以下命令。
