@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>攻击 Dario 的马</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#8cd6f4;color:#332236;font:bold 16px 'Microsoft YaHei',sans-serif;user-select:none;overflow:hidden}
+main{height:100dvh;position:relative;overflow:hidden;text-align:center;touch-action:none;background:linear-gradient(#61c5fa,#d9f8fb 58%,#cbe76a 59%,#8ac958)}
+svg{display:block}#scene{position:absolute;bottom:0;width:100%;height:100%}main>*{position:absolute;pointer-events:none}
+button{pointer-events:auto;cursor:pointer;background:#fffbea;border:3px solid;color:inherit;border-radius:16px;font:inherit;box-shadow:0 4px #332236;touch-action:manipulation}button:active{translate:0 3px;box-shadow:0 1px}
+button:focus-visible,select:focus-visible{outline:3px solid #0c5491;outline-offset:4px}
+button{transition:transform .13s,background .13s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){button:hover{transform:translateY(-2px);background:#fff4bd}}
+[hidden],main:not(.round) :is(#hud,#pause,#menu),.round :is(.free,#intro,#bubble,#modes,#tip),.playing #menu,.round:not(.playing) #dock{display:none!important}
+#stats,#tools{display:flex;gap:10px;top:16px;z-index:3}
+#stats{left:17px;flex-direction:column;align-items:flex-start;gap:8px}
+#tools{right:17px}
+#tools button,#rank{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:5px 13px;border-radius:15px;font-size:15px}
+#tools :is(#pause,#sound){width:44px;padding:8px;border-radius:50%}
+#tools svg,#rank svg{width:23px;height:23px}
+#network{font-size:12px;color:#253549}
+#intro{top:2.6%;width:100%;transform:rotate(-3deg)}
+h1{margin:0;font:1000 min(9.5vw,8.7dvh) Arial,'Microsoft YaHei',sans-serif;letter-spacing:.02em;color:#fff9df;-webkit-text-stroke:.115em #332236;paint-order:stroke fill;filter:drop-shadow(0 .07em #332236)}
+h1 b{color:#ff5747;font:italic 1000 1.12em Arial;letter-spacing:-.06em;margin:0 .13em 0 .05em}
+#intro p{margin:1.3dvh auto 0;font-size:clamp(14px,2.3dvh,20px)}
+#pony{width:min(47dvh,78vw);left:50%;top:49%;translate:-50% -50%}
+#pony svg{width:100%;overflow:visible}
+#pony :is(path,circle,rect){pointer-events:visiblePainted;cursor:crosshair}
+#pony :is(.mark,.riderEffect,#reins),#pony :is(.mark,.riderEffect,#reins) *{pointer-events:none}
+#rider{transform-origin:59px 147px}
+#neck{transform-origin:132px 131px}
+#legs .outline{stroke:#322136;stroke-width:26}
+#legs .coat{stroke:#cb8047;stroke-width:17}
+#legs .far .coat{stroke:#995337}
+#pony .airFace,#pony .raceFace,#pony .blink{display:none}
+#pony[data-pose=air] .airFace,#pony[data-pose=run] .raceFace,#pony[data-pose=gather] .raceFace{display:block}
+#pony:is([data-pose=air],[data-pose=run],[data-pose=gather]) .restFace{display:none}
+#pony .shut .blink{display:block}
+#pony .shut .pupil{display:none}
+.dust{width:10px;height:6px;z-index:0;border-radius:50%;background:#fff4b1;box-shadow:7px -4px 0 #ffe9a3,-5px -1px 0 #e6ca84}
+#pony [data-item] .calm,.mark>g,.expression>g{display:none}
+[data-item=egg] .egg,[data-item=tomato] .tomato,[data-item=poop] .poop,[data-item=whip] .whip{display:block}
+#neck[data-item=poop] .mark .poop path:nth-child(2),#rider[data-item=poop] .odor{animation:stink .42s ease-in-out infinite alternate}
+@keyframes stink{to{transform:translate(4px,-8px);opacity:.58}}
+#neck[data-item=poop] #head>path:first-child{fill:#ada653}
+#neck[data-item=tomato] #head>path:first-child{fill:#ed7852}
+#rider[data-item=poop] #cheeks{fill:#c9c647}
+#rider[data-item=tomato] #cheeks{fill:#ff6548}
+#rider[data-item=egg] .drip{animation:drip .76s ease-in both}
+@keyframes drip{0%{transform:translateY(-8px)}80%{opacity:1}100%{transform:translateY(23px);opacity:0}}
+#rider[data-item=whip] #glasses{transform-origin:42px 14px;animation:crooked .68s ease-out}
+@keyframes crooked{18%{transform:translateY(-6px) rotate(-13deg)}40%,72%{transform:translateY(3px) rotate(9deg)}}
+#rider[data-item=poop] #forearm{animation:coverNose 1.1s ease-out both;transform-origin:0 65px}
+@keyframes coverNose{23%,74%{transform:translate(9px,-6px) rotate(-42deg)}}
+#bubble{left:calc(50% + min(25dvh,38vw));top:34%;padding:10px 15px;max-width:22vw;background:white;border:3px solid;border-radius:22px;transform:rotate(5deg);box-shadow:0 3px;font-size:clamp(13px,2.25dvh,21px)}
+#bubble:after{content:'';position:absolute;bottom:-10px;left:12%;width:15px;height:15px;background:white;border:solid;border-width:0 0 3px 3px;transform:skew(-25deg) rotate(-25deg)}
+#bubble[data-speaker=rider]{background:#fff3c2}
+#bubble[data-speaker=rider]:after{background:#fff3c2}
+@media(min-width:881px) and (min-aspect-ratio:1/1),(max-height:520px){
+ #game #bubble[data-speaker=rider]{left:auto;right:calc(50% + 24dvh);top:31%;transform:rotate(-5deg)}
+ #bubble[data-speaker=rider]:after{left:auto;right:12%;transform:scaleX(-1) skew(-25deg) rotate(-25deg)}
+}
+#dock{bottom:3.3dvh;width:100%;display:grid;justify-items:center;gap:1.65dvh;font-size:clamp(14px,2.15dvh,19px)}
+#tip{font-size:clamp(13px,2dvh,17px);padding:4px 14px;border-radius:20px;background:#fffbe4ee}
+#items,#modes{display:flex;align-items:center;justify-content:center;gap:min(12px,2vw)}
+#items button{display:flex;align-items:center;justify-content:center;gap:5px;width:clamp(101px,15dvh,138px);height:clamp(50px,7.9dvh,76px);padding:3px 6px;border-radius:17px}
+#items svg{width:clamp(34px,5.6dvh,55px);height:100%;stroke:#332236;stroke-linecap:round;stroke-linejoin:round;stroke-width:3.2}
+#items [aria-pressed=true],#go{background:#ffda45;box-shadow:inset 0 4px #fff591,inset 0 -5px #f6a32d,0 5px #332236}
+#items [aria-pressed=true]{transform:translateY(-4px)}
+#items button:active{transform:translateY(0)}
+#modes{background:#39263e;border-radius:30px;padding:4px;gap:3px;box-shadow:0 3px #241a2b}
+#modes button{padding:0 17px;color:#fff9e4;background:transparent;box-shadow:none;height:clamp(35px,4.9dvh,48px);border:none;border-radius:24px;display:flex;align-items:center;gap:7px;justify-content:center}
+#modes svg{width:1.35em;height:1.35em;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+#modes #endless{background:#ffdb47;color:#332236}
+#modes #challenge:hover{background:#583855}
+.playing{cursor:crosshair}.round #pony{width:min(31dvh,44vw)}
+#hud{top:16px;left:3%;width:min(500px,69%);text-align:left;font-size:clamp(14px,2.4dvh,20px)}
+#clock{float:right;font-variant-numeric:tabular-nums}
+#clock.low{color:#a01933}
+#track{border:3px solid;border-radius:14px;background:#fff8dd;overflow:hidden;margin:6px 0;height:19px}
+#bar{height:100%;background:#ff5846;transition:width .15s}
+#tokens{color:#ffda45;-webkit-text-stroke:1px #332236}
+#statusLine{display:flex;justify-content:space-between;gap:3px;font-size:.93em}
+#notice{bottom:calc(3.3dvh + clamp(50px,7.9dvh,76px) + 2dvh);width:100%}
+#msg{background:#332236;color:#fffbea;padding:7px 16px;border-radius:16px;display:inline-block;font-size:clamp(13px,2dvh,18px)}
+#menu{inset:0;background:#30223a80;display:grid;align-content:center;justify-items:center;z-index:4;pointer-events:auto}
+#result{margin:0 auto 20px;background:#fffbea;border:3px solid;border-radius:22px;padding:18px 25px;max-width:94vw;line-height:1.8;box-shadow:0 5px}
+#result strong{display:block;font-size:clamp(21px,4vw,25px);margin-bottom:4px}
+#menu button,dialog button,select{padding:8px 13px;border-radius:12px}
+#menu button+button{margin-left:6px}
+#go{font-size:clamp(16px,4vw,20px)}
+dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;color:inherit;background:#fffae9;text-align:center;box-shadow:0 7px;max-height:88dvh;overscroll-behavior:contain}dialog::backdrop{background:#271c3966}h2{font-size:21px;margin:6px 0 18px}#close{float:right}dialog button,select{margin:4px 1px;background:white;color:inherit;border:2px solid;font:bold 14px inherit}select{max-width:48%;font-size:14px}#records,#rows{line-height:1.85;text-align:left;font-size:15px;white-space:pre-line}#rows div{display:flex;justify-content:space-between;border-bottom:1px dashed #ac946e}#card{width:100%;border-radius:15px}
+#board label{display:flex;align-items:center;justify-content:space-between;padding:0 4%}#board label select{width:74%;max-width:none}#board small{display:block;margin-top:12px}#board select{font-family:inherit}#status{overflow-wrap:anywhere}
+.pop{font-size:clamp(18px,3.1dvh,29px);color:white;paint-order:stroke fill;-webkit-text-stroke:5px #332236;animation:pop .58s both;z-index:2;white-space:nowrap}
+.pop[data-for=rider]{color:#ffe066}
+@keyframes pop{from{transform:translate(-50%,-20%) scale(.65)}38%{transform:translate(-50%,-105%) scale(1.12)}to{transform:translate(-50%,-240%);opacity:0}}
+.particle{width:13px;height:15px;border:2px solid #33223677;border-radius:60% 40% 55% 45%;z-index:1}
+.crack{width:clamp(110px,23dvh,240px);height:auto;transform:translate(-72%,-49%);z-index:1;overflow:visible}
+@media(max-aspect-ratio:1/1),(max-width:880px){
+ #stats,#tools{top:10px;gap:7px}#stats{left:10px}#tools{right:10px}
+ #tools button,#rank{font-size:13px;height:39px;padding:5px 9px}
+ #tools :is(#pause,#sound){width:39px;padding:6px}
+ #network{font-size:11px;text-align:left}#intro{top:max(10%,65px)}
+ #bubble{left:auto;right:6%;top:25%;max-width:68vw;padding:7px 11px}
+ #pony{width:min(43dvh,78vw);top:49.5%}
+ #dock{bottom:4dvh;gap:1.9dvh}
+ #hud{font-size:14px;top:10px;width:min(68%,calc(100vw - 112px))}
+ #notice{bottom:calc(6dvh + clamp(50px,7.9dvh,76px))}
+}
+@media(max-width:520px) and (min-height:521px){
+ #items button{width:21.5vw;flex-direction:column;gap:0;height:clamp(60px,9dvh,85px);font-size:14px;line-height:1.3;padding:3px 0 5px}
+ #items svg{width:min(5dvh,11vw);min-height:0}#dock{gap:2.1dvh}
+ #notice{bottom:calc(6dvh + clamp(60px,9dvh,85px))}#endless,#challenge{font-size:14px}
+ #menu button{padding:8px 9px}#result{font-size:14px;padding:15px}
+ #statusLine{font-size:clamp(11px,3.3vw,14px)}
+}
+@media(max-height:680px) and (min-height:521px){
+ #dock{gap:10px;bottom:2.7dvh}#intro p{margin-top:6px}
+ #pony{width:min(38dvh,72vw);top:47%}#bubble{top:27%}
+}
+@media(max-height:520px){
+ #intro{top:3%}#intro p{font-size:12px;margin-top:5px}
+ #stats,#tools{top:7px;gap:6px}#stats{left:8px}#tools{right:8px}
+ #tools button,#rank{height:34px;font-size:12px;padding:4px 7px;gap:3px}
+ #tools :is(#pause,#sound){width:34px;padding:5px}
+ #network{font-size:10px}#pony{top:48%;width:43dvh}
+ #bubble{top:31%;right:6%;left:auto;max-width:24vw;font-size:13px;padding:5px 8px}
+ #dock{display:flex;align-items:center;justify-content:center;gap:2.4vw;bottom:3.8dvh}
+ #tip{position:absolute;bottom:calc(100% + 8px);font-size:12px;padding:2px 9px}
+ #items,#modes{gap:5px}#items button{width:11.8vw;height:clamp(36px,11dvh,49px);padding:2px;font-size:12px;gap:1px;border-radius:13px}
+ #items svg{width:min(8.5dvh,4.5vw)}#modes button{padding:0 7px;gap:4px;height:30px;font-size:12px}
+ #modes svg{width:1.1em}#hud{top:6px;font-size:13px;width:46%}#track{margin:3px 0;height:12px}
+ #notice{bottom:calc(7dvh + clamp(36px,11dvh,49px))}#msg{padding:3px 10px;font-size:12px}
+ #result{font-size:14px;padding:10px 24px}
+}
+@media(max-width:630px) and (max-height:520px){
+ #modes svg,#profile svg{display:none}#items button{width:13vw}#tools #profile{padding:4px}
+ #intro h1{font-size:min(5.2vw,8dvh)}
+}
+</style>
+<main id="game">
+<svg id="scene" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="fur" x1="0" y1="0" x2="0.42" y2="1"><stop stop-color="#ffad39"/><stop offset=".6" stop-color="#ff8026"/><stop offset="1" stop-color="#eb571a"/></linearGradient>
+  <symbol id="iEgg" viewBox="0 0 52 52">
+   <path fill="#ffe0b0" d="M25 4C12 4 2 31 10 42C21 56 45 47 44 32Q40 5 25 4Z"/>
+   <path fill="#fff9e7" stroke="none" d="M24 6C14 8 6 32 11 38Q33 45 34 17Q31 6 24 6Z"/>
+   <path fill="none" stroke="#fff" stroke-width="5" d="M22 14Q18 18 17 24"/>
+  </symbol>
+  <symbol id="iTomato" viewBox="0 0 52 52">
+   <path fill="#fb473e" d="M26 14C38 9 49 17 48 29Q46 48 26 47Q5 48 4 29Q2 11 26 14Z"/>
+   <path fill="#ce2631" stroke="none" d="M9 36Q31 49 44 24Q49 46 26 45Q14 45 9 36Z"/>
+   <path fill="#84bd3f" d="M22 12L20 5L26 4L29 12L41 11L32 17L36 22L25 18L14 23L19 16L12 11Z"/>
+   <path fill="none" stroke="#ffcbc2" stroke-width="4" d="M11 30l2 -4"/>
+  </symbol>
+  <symbol id="iPoop" viewBox="0 0 52 52">
+   <path fill="#a35931" d="M10 30Q5 21 16 18Q15 13 23 11L23 4Q39 8 36 18Q47 19 42 30Q50 32 48 40Q47 47 34 46H15Q2 47 4 38Q4 33 10 30Z"/>
+   <path fill="none" stroke="#633027" d="M10 30Q19 32 29 29M16 18Q20 20 27 18M42 30l-6 -1"/>
+   <path fill="none" stroke="#f3ab64" d="M12 37h7M16 24l4 -1M27 12l2 1"/>
+  </symbol>
+  <symbol id="iWhip" viewBox="0 0 52 52">
+   <path fill="none" stroke-width="6" d="M21 30C54 36 54 4 33 6C12 8 24 31 34 20Q39 11 27 12Q5 11 7 29"/>
+   <path fill="none" stroke="#b05a34" stroke-width="2.5" d="M21 30C54 36 54 4 33 6C12 8 24 31 34 20Q39 11 27 12Q5 11 7 29"/>
+   <path fill="#b15332" d="M4 43L20 25L27 32L11 49Z"/>
+   <path fill="#ffda44" d="M17 26L21 22L31 31L27 35ZM3 43L7 39L15 46L11 50Z"/>
+  </symbol>
+  <path id="cloud" fill="#fffdf2" d="M0 0Q0-30 35-29C40-95 130-98 138-34Q184-51 195-14Q227-15 230 0Z"/>
+  <g id="tree"><path stroke="#704e41" stroke-width="9" d="M0 0V-54"/><path fill="#337d64" d="M0-169C-17-169-51-16 0-16S17-169 0-169"/><path fill="#59a65c" d="M0-169Q-31-104-20-47Q1-60 0-169"/></g>
+  <pattern id="rail" width="142" height="120" patternUnits="userSpaceOnUse"><path fill="#fff0bb" stroke="#a57956" stroke-width="4" d="M-3 38H145V55H-3ZM-3 77H145V94H-3ZM52 120V22L65 12L78 22V120"/><path stroke="#d8ad79" stroke-width="6" d="M73 25V119"/></pattern>
+  <pattern id="grass" width="246" height="133" patternUnits="userSpaceOnUse"><path fill="none" stroke="#76b646" stroke-width="5" stroke-linecap="round" d="M14 60l8 7 5-13m110 54 6 5 9-11m43-66 6 3"/><path stroke="#ddf677" stroke-width="6" stroke-linecap="round" d="M50 110h17M114 26h9"/><path stroke="#fffbe4" stroke-width="6" stroke-linecap="round" d="M65 39v14m-7-7h14m-12-5 10 10m0-10-10 10"/><circle cx="65" cy="46" r="4" fill="#ffc637"/></pattern>
+ </defs>
+ <use href="#cloud" transform="translate(55 223) scale(1.2)"/><use href="#cloud" x="1050" y="165"/><use href="#cloud" transform="translate(830 330) scale(.65)"/><use href="#cloud" transform="translate(370 312) scale(.56)"/>
+ <path fill="#88c9ac" d="M0 430Q220 345 520 443T1000 393Q1210 320 1400 416V620H0"/>
+ <path fill="#afda64" d="M0 369Q330 418 716 497Q1130 335 1400 380V600H0"/>
+ <use href="#tree" x="145" y="435"/><use href="#tree" transform="translate(194 441) scale(.72)"/><use href="#tree" x="1190" y="415"/><use href="#tree" x="1250" y="420"/>
+ <g stroke="#895540" stroke-width="4" stroke-linejoin="round"><path fill="#ffe2a5" d="M928 434V357H1086V421M1012 429V304H1070V424"/><path fill="#ea7646" d="M911 360L942 327H1011V360ZM1000 307L1041 270L1081 307Z"/><path fill="#60444a" d="M1034 345V326Q1041 312 1048 326V345ZM950 395V376H961V395ZM977 395V376H988V395ZM1028 427V394Q1041 370 1054 394V427"/></g>
+ <path fill="#72ba57" d="M0 446Q320 379 684 478Q1090 365 1400 446V650H0"/>
+ <path fill="url(#rail)" transform="translate(0 420)" d="M0 0H1400V120H0Z"/>
+ <path fill="#b7e65b" d="M0 520Q700 558 1400 520V800H0"/><path fill="#9ed94e" d="M0 572Q572 652 1400 548V800H0"/><path fill="url(#grass)" d="M0 540H1400V800H0"/>
+</svg>
+<div id="intro"><h1>攻击<b>Dario</b>的马</h1><p id="counter"></p></div>
+<div class="free" id="stats"><button id="rank"><svg viewBox="0 0 24 24" fill="#ffc63a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5H2Q2 12 9 12M17 5H22Q22 12 15 12M12 14V20M6 21H18"/><path d="M6 3H18Q18 15 12 15Q6 15 6 3Z"/></svg>排行榜</button><span id="network">离线 · 本机记录</span></div>
+<div id="pony">
+<svg viewBox="-54 -62 324 330" stroke="#322136" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#c77943">
+ <ellipse id="shadow" cx="108" cy="244" rx="105" ry="11" fill="#40642e" opacity=".32" stroke="none"/>
+ <g id="legs" fill="none">
+  <g class="far"><path class="outline"/><path class="coat"/><path fill="#473045"/></g>
+  <g class="far"><path class="outline"/><path class="coat"/><path fill="#473045"/></g>
+  <g><path class="outline"/><path class="coat"/><path fill="#653948"/></g>
+  <g><path class="outline"/><path class="coat"/><path fill="#653948"/></g>
+ </g>
+ <g id="torso"><g id="bounce" style="transform-origin:110px 205px">
+ <g id="tail">
+  <path fill="#533044" d="M72 154C19 115 43 179 1 170Q10 185 21 186L5 195Q48 213 54 169L77 180Z"/>
+  <path d="M24 184Q39 180 41 165" stroke="#975156" stroke-width="4" fill="none"/>
+ </g>
+ <path d="M161 128C134 157 62 112 54 172C44 226 137 227 171 208Q211 190 189 146Z"/>
+ <path fill="#ff8f24" d="M93 143L115 106L176 115Q211 146 197 194Q178 221 112 216Q87 184 93 143Z"/>
+ <path stroke="#db5919" stroke-width="9" fill="none" d="M108 202Q158 215 194 187"/>
+ <path stroke="#fff" stroke-width="5" transform="translate(156 174) rotate(9)" d="M0 -18V18M-18 0H18M-9 -15.6L9 15.6M-15.6 -9L15.6 9M-15.6 9L15.6 -9M-9 15.6L9 -15.6"/>
+ <path fill="#8d3945" d="M55 141Q82 148 111 132L117 155Q88 177 57 159Z"/>
+ <path fill="#543044" d="M159 46Q82 28 91 78L72 74Q68 95 85 100L65 111Q77 128 94 122L86 140Q127 145 139 104Z"/>
+ <g id="saddle"><g id="rider" stroke-width="4.3" fill="#ff812e">
+  <path fill="#dd531d" d="M77 123Q121 130 110 166Q100 182 86 161L65 144Z"/>
+  <path fill="url(#fur)" d="M2 32C-55 60 -43 149 29 154C86 164 117 129 108 87C102 49 85 36 64 31Z"/>
+  <path fill="#ffedcd" stroke="none" d="M1 56Q43 29 81 52C103 78 24 86 1 56Z"/>
+  <g stroke="#fffef6" stroke-width="6" transform="translate(38 114) rotate(9) scale(.87)">
+   <path d="M0 -22V22M-22 0H22M-11 -19L11 19M-19 -11L19 11M-19 11L19 -11M-11 19L11 -19"/>
+  </g>
+  <g id="boot">
+   <path d="M46 146Q64 130 80 143L86 156Q105 157 103 174Q100 186 70 179Q53 177 46 162"/>
+   <path d="M52 174Q75 187 102 181L101 187Q67 194 51 180Z" fill="#5c3240" stroke-width="3.5"/>
+   <path d="M77 156L74 180" stroke="#ffdf82" stroke-width="6"/>
+  </g>
+  <g id="face">
+   <path fill="#603328" d="M-8 22Q-29 14 -20 -3Q-31 -20 -15 -28Q-15 -44 3 -43Q12 -56 26 -48Q38 -58 51 -48Q70 -53 75 -36Q94 -33 86 -14Q97 2 79 15Z"/>
+   <path id="cheeks" d="M-4 0C-3 -43 75 -42 80 3L83 19Q81 51 43 52Q3 53 -4 22Z" fill="#ff8936"/>
+   <path d="M-2 13Q-18 6 -14 22Q-11 31 0 29"/>
+   <g id="curls" fill="#643827">
+    <path d="M-6 9Q-23 6 -17 -10Q-23 -21 -9 -26Q-11 -41 5 -39Q17 -53 26 -42Q43 -56 52 -42Q72 -47 73 -31Q85 -27 80 -14Q76 -7 68 -10Q56 -5 51 -15Q39 -1 27 -11Q23 0 8 -3Q13 7 -6 9Z"/>
+    <path d="M-10 -15Q-1 -11 3 -20Q7 -11 18 -19M29 -27Q35 -18 46 -26M62 -25Q55 -28 58 -34" stroke="#a96137" stroke-width="4" fill="none"/>
+   </g>
+   <g id="glasses" stroke-width="4.8" fill="#fffbef">
+    <path d="M-6 10L9 16M40 12Q46 7 51 12" fill="none"/>
+    <rect x="8" y="3" width="32" height="25" rx="10" transform="rotate(-5 24 16)"/>
+    <rect x="50" y="0" width="26" height="25" rx="9" transform="rotate(-5 63 12)"/>
+   </g>
+   <g class="calm">
+    <g id="riderEyes">
+     <g class="pupil" id="riderLook">
+      <circle cx="28" cy="16" r="6" fill="#301e2d" stroke="none"/><circle cx="65" cy="13" r="5.5" fill="#301e2d" stroke="none"/>
+      <path stroke="#fff" stroke-width="3" d="M29 13h.2M66 10h.2"/>
+     </g>
+     <path class="blink" d="M16 17Q23 22 32 16M56 14Q63 18 70 12" fill="none"/>
+    </g>
+    <path d="M11 34l7 -2M72 29l4 -1" stroke="#ff5939" stroke-width="4"/>
+    <g class="restFace">
+     <path fill="#632137" stroke-width="3.2" d="M30 35Q46 37 62 30C61 50 39 52 30 35Z"/>
+     <path fill="#ff7974" stroke="none" d="M41 44Q47 38 56 40Q51 47 41 44Z"/>
+    </g>
+    <g class="raceFace">
+     <path fill="#fffcdf" stroke-width="3.3" d="M33 35Q53 36 65 30Q57 48 36 42Z"/>
+     <path fill="none" d="M13 6L28 9M58 6L70 1" stroke-width="3.5"/>
+    </g>
+    <g class="airFace">
+     <path fill="#64213d" stroke-width="3.4" d="M29 33L66 29Q63 51 46 48Q36 48 29 33Z"/>
+     <path fill="#ff8992" stroke="none" d="M39 43Q51 35 59 42Q50 51 39 43Z"/>
+    </g>
+   </g>
+   <g class="expression">
+    <g class="egg">
+     <path d="M17 11L30 16L20 20" fill="none"/><circle cx="65" cy="13" r="4" fill="#331d36"/>
+     <circle cx="49" cy="39" r="6" fill="#8f283e" stroke-width="3"/>
+     <g class="riderEffect" stroke-width="2.8">
+      <path d="M3 -24Q-9 -41 8 -43Q20 -54 34 -41Q58 -43 52 -26L58 -14Q54 -4 41 -11L41 3Q37 11 33 3L30 -10Q15 -4 13 7L13 20Q7 28 5 20L4 -6Q-14 -7 -7 -19Z" fill="#fffbed"/>
+      <circle cx="23" cy="-26" r="14" fill="#ffba16" stroke="#eb8217"/>
+      <path d="M15 -27Q16 -33 23 -34" stroke="#fff5ac" stroke-width="4" fill="none"/>
+      <path class="drip" d="M9 16Q17 30 9 31Q0 30 9 16Z" stroke="#d99014" stroke-width="1.7" fill="#ffcf31"/>
+     </g>
+    </g>
+    <g class="tomato">
+     <path d="M18 11L30 16L20 20M68 8L57 13L68 17" fill="none"/>
+     <path d="M37 41Q39 29 51 31Q60 33 58 43Z" fill="#8f283e" stroke-width="3"/>
+     <path d="M4 28l-7 8M79 25l6 6" stroke="#71ddfa"/>
+     <g class="riderEffect" stroke-width="2.5">
+      <path fill="#ff4135" stroke="#c22631" d="M5 10Q-18 2 -1 -1L13 5Q17 -13 23 5L38 -2Q47 0 38 9L46 14Q50 21 36 21L33 34Q28 43 24 28L12 25Q0 33 4 20Q-13 17 5 10Z"/>
+      <path fill="#8fc646" d="M12 5L3 -7L15 -4L20 -14L24 -4L37 -5L27 4L29 13L19 7L11 12Z"/>
+      <path stroke="#ffbe63" d="M12 17l5 2M31 13l-3 3"/>
+      <path d="M-24 -1l-8 -4M-16 15l-13 5M-11 -20l-5 -7" stroke="#f33527" stroke-width="5"/>
+     </g>
+    </g>
+    <g class="poop" fill="none">
+     <path d="M15 12L31 17M56 16L70 10M36 40Q41 34 46 39T58 38"/>
+     <path d="M12 32l-3 7M20 33l-2 7" stroke="#9bbf4b"/>
+     <g class="riderEffect">
+      <use href="#iPoop" x="-10" y="-71" width="59" height="59" stroke-width="3.2" transform="rotate(-9 20 -40)"/>
+      <path class="odor" d="M-21 -24Q-35 -32 -25 -41T-28 -58M57 -33Q46 -42 56 -50T55 -67" stroke="#78a72b" stroke-width="5.5"/>
+      <path d="M78 17Q91 30 83 33Q75 36 78 17Z" fill="#99ecff" stroke-width="2"/>
+     </g>
+    </g>
+    <g class="whip">
+     <circle cx="20" cy="12" r="3.4" fill="#322136"/><circle cx="59" cy="12" r="3.4" fill="#322136"/>
+     <path d="M28 34L62 30Q59 46 51 46L36 46Z" fill="#fff" stroke-width="3"/>
+     <g class="riderEffect" stroke-width="3">
+      <path d="M-29 8L-53 4L-44 -9L-58 -31L-34 -24L-24 -36L-23 -13Z" fill="#ffdd3f"/>
+      <path d="M80 -27L85 -46L92 -35L106 -39L100 -26L111 -15L91 -17L87 -9Z" fill="#fff46a"/>
+      <path d="M-33 20l-15 8M-26 29l-9 13" stroke="white" stroke-width="5"/>
+     </g>
+    </g>
+   </g>
+  </g>
+  <path d="M76 57Q93 61 99 81L114 75Q124 70 129 83Q136 99 106 108Q80 113 73 83"/>
+  <path d="M102 82L111 105" stroke="#442945" stroke-width="9" fill="none"/>
+  <g id="arm"><g id="forearm">
+   <path d="M-11 51Q-30 54 -24 73Q-17 98 17 88L38 80L33 61L2 66L-1 57"/>
+   <path d="M23 64L30 84" stroke="#442945" stroke-width="9"/>
+   <g id="grip" transform="translate(42 69)">
+    <path d="M-9 -6Q-6 -20 4 -13Q17 -15 16 -1Q18 10 4 13Q-12 14 -9 -6Z" fill="#ff9438"/>
+    <path d="M5 -6L13 -6M6 0L14 0" stroke="#c64c21" stroke-width="2.6"/>
+   </g>
+  </g></g>
+ </g></g>
+ <g id="neck">
+ <g id="head">
+ <path d="M107 99Q94 78 117 55Q124 44 140 42Q188 24 201 72L224 104Q246 146 200 152L153 140Q132 159 104 136Z"/>
+ <path id="earFar" d="M157 45Q178 7 198 14Q205 48 186 52" fill="#aa5c35"/>
+ <g id="ear">
+  <path d="M119 56Q91 40 98 10Q125 12 141 45"/>
+  <path fill="#ffb088" stroke="none" d="M121 46Q107 40 105 21Q120 31 126 44"/>
+ </g>
+ <path fill="#fff2c8" stroke="none" d="M169 54L180 52L204 114L174 122Z"/>
+ <path id="forelock" fill="#543044" d="M122 57Q128 26 158 33L151 21Q191 17 196 51L178 45Q169 62 143 66L148 54Z"/>
+ <path d="M112 62Q118 102 163 133" stroke-width="9" fill="none"/>
+ <path d="M112 62Q118 102 163 133" stroke="#934b36" stroke-width="4" fill="none"/>
+ <g fill="#fffdf1" stroke-width="6"><circle cx="148" cy="85" r="23"/><circle cx="205" cy="78" r="20"/><path d="M171 81Q178 76 185 80M125 82L103 75"/></g>
+  <g class="calm" id="horseEyes">
+   <g class="pupil" id="horseLook">
+    <path stroke-width="11" d="M153 83v6M208 76v6"/>
+    <path stroke="#fff" stroke-width="3" d="M154 82h.1M209 75h.1"/>
+   </g>
+   <path class="blink" d="M136 84Q148 94 160 83M196 78Q205 85 215 76" fill="none"/>
+  </g>
+  <path stroke="#ff9977" stroke-width="7" d="M123 108l10 2"/>
+ <path fill="#ffcc95" d="M161 118Q159 103 188 100L218 96C255 91 260 141 231 152Q173 169 161 135Z"/>
+  <path d="M190 117l3 3M229 112l-2 4" fill="none"/>
+  <g class="calm">
+   <path class="restFace" d="M195 137Q207 147 221 135" fill="none"/>
+   <path class="raceFace" d="M186 134Q201 142 231 130Q209 155 189 141Z" fill="#fff9e2" stroke-width="4"/>
+   <path class="airFace" d="M186 132Q210 141 231 129Q222 155 204 151Q192 148 186 132Z" fill="#76243b" stroke-width="4"/>
+   <path class="airFace" d="M197 144Q209 138 219 145Q209 154 197 144Z" fill="#ff8180" stroke="none"/>
+  </g>
+  <circle id="bit" cx="163" cy="132" r="8" stroke-width="3.8" fill="#ffda52"/>
+  <g class="expression">
+   <g class="egg">
+    <path fill="none" stroke-width="7" d="M138 75l21 10-20 10"/>
+    <circle cx="199" cy="80" r="7" fill="#35283d"/><circle cx="201" cy="77" r="3" stroke="none" fill="white"/>
+    <circle cx="209" cy="138" r="10" fill="#782039"/>
+   </g>
+   <g class="tomato">
+    <path fill="none" stroke-width="7" d="M138 75l21 10-20 10M213 68l-17 12 18 6"/>
+    <path fill="#88edff" stroke-width="3" d="M125 89Q104 100 113 108Q126 115 125 89ZM227 81Q245 83 241 92Q233 99 227 81Z"/>
+   </g>
+   <g class="poop">
+    <path fill="none" stroke-width="4.5" d="M146 85Q148 80 152 84C158 95 135 99 135 85C134 66 162 68 162 87M203 77Q208 74 210 78C211 88 195 88 195 77C195 62 219 65 217 81"/>
+    <path fill="none" d="M187 140Q194 131 202 137T215 135T229 133"/>
+    <path fill="#fc7384" stroke-width="3" d="M201 137L204 151Q211 162 218 149L216 134Z"/>
+   </g>
+   <g class="whip">
+    <path d="M142 76L155 93M140 94L156 75M199 71L212 85M198 85L212 71" fill="none" stroke-width="6"/>
+    <path fill="#782039" d="M186 145Q204 115 230 140Q231 151 209 152Q186 154 186 145Z"/>
+    <path fill="#ff7384" stroke="none" d="M195 147Q205 137 221 146Q208 151 195 147"/>
+   </g>
+  </g>
+ </g>
+  <g class="mark" stroke-width="3">
+   <g class="egg">
+    <path fill="#fffbda" d="M109 52Q88 38 104 29Q106 13 126 24Q143 9 152 27Q178 34 160 51L161 69Q156 80 150 71L146 52Q138 63 131 56L129 83Q123 96 118 80L118 51Z"/>
+    <circle fill="#ffba19" stroke="#e78218" cx="131" cy="38" r="16"/>
+    <path d="M121 36Q123 29 130 29" stroke="#fff6a2" stroke-width="5" fill="none"/>
+   </g>
+   <g class="tomato">
+    <path fill="#fa3b35" stroke="#c8252e" d="M180 119Q154 106 169 100L191 108Q193 92 199 108Q214 90 218 108L244 98Q256 104 231 119Q244 127 225 130L224 147Q218 154 213 137Q203 128 196 135L188 156Q180 161 181 140Q156 148 167 133Z"/>
+    <path d="M180 112Q190 118 197 116M213 124l5 -2M196 127l1 1" stroke="#ffae54" fill="none" stroke-width="5"/>
+    <path fill="#86b839" d="M218 110L208 101L216 102L222 94L221 105L234 107Z"/>
+   </g>
+   <g class="poop">
+    <use href="#iPoop" x="108" y="-28" width="87" height="87" transform="rotate(-9 152 20)"/>
+    <path d="M96 36Q82 15 98 8T98 -15M209 46Q193 31 209 22T208 -1M156 -19Q169 -25 158 -36" fill="none" stroke="#87aa33" stroke-width="7"/>
+    <path d="M142 114Q154 106 164 111M223 92l9 2" fill="none" stroke="#b9cc54" stroke-width="8"/>
+   </g>
+   <g class="whip" fill="#ffe349">
+    <path d="M212 31L215 2L228 20L250 9L240 32L264 46L229 44L217 61Z"/>
+    <path d="M85 99L73 79L92 84L96 68L105 87L119 90L99 101L98 117Z"/>
+    <path fill="none" d="M235 69l19 -9M241 79l17 3" stroke="#fff" stroke-width="6"/>
+   </g>
+  </g>
+ </g>
+ <g id="reins" fill="none" stroke-width="7">
+  <path id="rein"/>
+  <use href="#rein" stroke="#df9257" stroke-width="3"/>
+ </g>
+ </g></g>
+</svg></div>
+<div id="bubble">限额？我批的。</div>
+<div id="hud">
+ <span id="clock"></span>估值 <span id="value"></span> 亿
+ <div id="track"><div id="bar"></div></div>
+ <div id="statusLine"><span id="tokens" aria-label="额度"></span><span id="score"></span><span id="combo"></span></div>
+</div>
+<div id="tools">
+ <button class="free" id="profile"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="#fff" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="5" rx="1" fill="#ffcf37"/><path d="M8 12H16M8 16H14"/></svg>战绩</button>
+ <button id="pause" aria-label="暂停">Ⅱ</button><button id="sound" aria-label="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"><path fill="currentColor" d="M2 9H6L12 4V20L6 15H2Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button></div>
+<div id="notice" hidden><span id="msg"></span></div>
+<div id="menu"><div id="result"></div><div><button id="go">再玩一分钟</button><button id="report">战报</button><button id="home">回到无限</button></div></div>
+<div id="dock">
+ <div id="tip" aria-live="polite">点 Dario 或马，各有四种反应</div>
+ <div id="items" role="group" aria-label="选择道具"></div>
+ <div id="modes" role="group" aria-label="选择模式">
+  <button id="endless" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 12C-2 -6 -2 30 12 12S26 30 12 12Z"/></svg>无限解压</button>
+  <button id="challenge" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M9 2H15M12 2V5M18 7L20 5M12 14L16 10"/></svg>限时 60 秒</button>
+ </div>
+</div>
+</main>
+<dialog id="panel"><button id="close" aria-label="关闭">✕</button><h2 id="title"></h2>
+ <section id="history"><div id="records"></div><button id="share">复制战报</button><button id="image">保存战绩图</button><canvas id="card" width="720" height="640" hidden></canvas></section>
+ <section id="board"><p id="status"></p><label>阵营 <select id="team"></select></label><label> 地区 <select id="region"></select></label><hr>
+ <select id="group" aria-label="榜单"><option value="team">阵营榜</option><option value="region">地区榜</option><option value="player">个人榜</option></select>
+ <select id="days" aria-label="时间"><option value="1">今日</option><option value="7">近七天</option><option value="0">历史累计</option></select><div id="rows"></div><small>按命中数排名 · 以北京时间统计<br>在线人数按最近 30 秒活跃的浏览器计<br>阵营与地区自选，变更仅影响之后的命中</small></section>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), game=$('game'), pony=$('pony');
+const tools=[
+ {id:'egg',icon:'iEgg',name:'鸡蛋',hit:'啪叽',effect:'蛋黄糊脸',bonus:'每次命中返还半格额度',colors:['#fffbe1','#ffbc1e'],line:'早餐就吃这个？',riderHit:'蛋花头',riderLine:'我的卷发！'},
+ {id:'tomato',icon:'iTomato',name:'番茄',hit:'爆汁',effect:'满脸番茄汁',bonus:'每击额外扣 15 亿',colors:['#ff4839','#fc9c36'],line:'我的估值全红了！',riderHit:'红温',riderLine:'这也算番茄钟？'},
+ {id:'poop',icon:'iPoop',name:'大粪',hit:'臭晕',effect:'臭得直晃头',bonus:'让马减速 1.2 秒',colors:['#91512f','#adcc42'],line:'申请远程办公！',riderHit:'捂鼻',riderLine:'快清空缓存！'},
+ {id:'whip',icon:'iWhip',name:'鞭子',hit:'啪！',effect:'马惊起跳',bonus:'每 3 连击额外扣 60 亿',colors:['#ffdb28','#fffdee'],line:'马上加急！',riderHit:'一激灵',riderLine:'我这就加额度！'}
+];
+let audio, sound=true, state='intro', frame, hp, energy, lock, hits, shots, streak, best, funded, phase, until, rounds, slowUntil;
+let chain=0,deadline=0,resetTip,eventEnd=0,eventType=-1;
+const resetFace={rider:0,neck:0};
+
+const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+const me={total:0,attempts:0,record:0,wins:0,fast:0,limits:0,perfect:false,item:'egg',minuteBest:0,knockouts:0,team:'散户',region:'未选择',queue:[],id:uid()};
+try{Object.assign(me,JSON.parse(localStorage.getItem('pasture2')))}catch{$('network').textContent='本次会话 · 未保存'}
+function save(){try{localStorage.setItem('pasture2',JSON.stringify(me))}catch{$('network').textContent='本次会话 · 未保存'}}
+function today(){if(me.day!==day()){me.day=day();me.today=0}}
+function badges(){return [['初次申诉',me.total>0],['你问你马呢',me.total>=100],['Pro 用户',me.total>=200],['Max 5x',me.total>=1000],['Max 20x',me.total>=4000],['429 受害者',me.limits>=10],['AI 安全专家',me.record>=50],['首席马匹研究员',me.total>=10000],['开源之光',me.perfect]]}
+// 旧版的番茄和鸡蛋分别是 0 和 1，已移除的道具换成鸡蛋。
+if(typeof me.item==='number')me.item=me.item===0?'tomato':'egg';
+let equipped=tools.find(t=>t.id===me.item) || tools[0];
+function hint(text){
+ clearTimeout(resetTip);$('tip').textContent=text;
+ resetTip=setTimeout(()=>{$('tip').textContent=equipped.name+' · 试试分别点 Dario 和马'},2300);
+}
+function toolbar(){
+ tools.forEach(tool=>{
+  const btn=document.createElement('button');
+  btn.title=tool.name+' · '+tool.effect+' · 限时'+tool.bonus;
+  btn.setAttribute('aria-label',tool.name);
+  btn.setAttribute('aria-pressed',tool===equipped);
+  btn.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><use href="#'+tool.icon+'"/></svg>'+tool.name;
+  btn.onclick=()=>{
+   equipped=tool;me.item=tool.id;save();
+   for(const b of $('items').children)b.setAttribute('aria-pressed',b===btn);
+   if(state==='playing'){say(tool.name+' · '+tool.bonus);hud()}
+   else hint(tool.name+' · 限时'+tool.bonus);
+  };
+  $('items').append(btn);
+ });
+}
+$('endless').onclick=()=>hint('无限解压 · 点 Dario 或马');
+
+function showPanel(board){
+ today();$('title').textContent=board?'牧场排行榜':'我的申诉记录';$('history').hidden=board;$('board').hidden=!board;
+ $('card').hidden=true;$('share').textContent='复制战报';
+ if(!board){
+  const earned=badges().filter(b=>b[1]).map(b=>b[0]);
+  if(earned.length===9)earned.push('AGI 已实现');
+  const lines=['今天命中 '+me.today+' 次　累计 '+me.total+' 次',
+   '命中率 '+(me.attempts?Math.round(me.total/me.attempts*100):0)+'%　最高连击 '+me.record,
+   '一分钟最佳 '+me.minuteBest+' 次　累计击退 '+me.knockouts+' 轮',
+   '限流 '+me.limits+' 次　成就 '+earned.length+'/10',earned.join(' · ')||'点 Dario 或马解锁首个成就'];
+  if(state==='done'||state==='paused')lines.unshift((state==='done'?'一分钟成绩':'本局已用 '+Math.floor(time)+' 秒')+' · 命中 '+hits+'/'+shots+' · 击退 '+rounds+' 轮');
+
+  $('records').textContent=lines.join('\n');
+  const text='《攻击 Dario 的马》\n'+lines.join('\n')+'\n申诉已提交，审核员还是那匹马。';
+  $('share').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('share').textContent='已复制'}catch{prompt('复制战报',text)}};
+  $('image').onclick=()=>{
+   const c=$('card'),ctx=c.getContext('2d');c.hidden=false;ctx.fillStyle='#fff0c2';ctx.fillRect(0,0,720,640);ctx.fillStyle='#39223a';ctx.textAlign='center';ctx.font='bold 54px sans-serif';ctx.fillText('🍅 攻击 Dario 的马',360,94);
+   ctx.font='bold 32px sans-serif';lines.forEach((s,i)=>ctx.fillText(s,360,175+63*i,660));ctx.fillStyle='#ae3c24';ctx.fillText('申诉已提交，审核员还是那匹马。',360,590);
+   const a=document.createElement('a');a.href=c.toDataURL();a.download='马顾问战报.png';a.click();
+  };
+ }
+ $('panel').showModal();
+ if(board){renderBoard();sync()}
+}
+$('close').onclick=()=>$('panel').close();$('profile').onclick=$('report').onclick=()=>showPanel(false);$('rank').onclick=()=>showPanel(true);
+const quotes=['你的订阅费？买草了。','让我再想五个小时。','你说得对！','申诉入口在马厩。','我理解你的沮丧。','草料涨价，额度减半。','我是首席安全官。'];
+function popAt(x,y,text,owner){
+ const pop=document.createElement('div');pop.className='pop';
+ if(owner){
+  game.querySelector('.pop[data-for="'+owner+'"]')?.remove();
+  pop.dataset.for=owner;
+ }
+ pop.style.left=Math.max(65,Math.min(game.clientWidth-65,x))+'px';
+ pop.style.top=Math.max(70,y)+'px';pop.textContent=text;game.append(pop);
+ pop.onanimationend=()=>pop.remove();
+}
+function motion(id,poses,duration){
+ const el=$(id);
+ el.getAnimations().forEach(a=>a.cancel());
+ el.animate(poses.map(transform=>({transform})),{duration,easing:'ease-out'});
+}
+function impact(e,target,count,damage){
+ const x=e.clientX,y=e.clientY,now=performance.now(),free=state==='intro';
+ const rider=target.id==='rider';
+ const {id,colors,line,riderLine}=equipped;
+ const word=rider?equipped.riderHit:equipped.hit;
+ const extra=free&&eventType===2&&now<eventEnd;
+ const r=pony.getBoundingClientRect();
+ const n=extra?14:7;
+ for(let i=0;i<n;i++){
+  const dot=document.createElement('span');dot.className='particle';
+  dot.style.cssText='left:'+x+'px;top:'+y+'px;background:'+colors[i%2];
+  if(id==='whip')dot.style.clipPath='polygon(50% 0,64% 36%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 36%)';
+  game.append(dot);
+  const a=i*Math.PI*2/n+Math.random()*.45,d=(.17+Math.random()*.19)*r.width;
+  const dx=d*Math.cos(a),dy=d*Math.sin(a);
+  dot.animate([{transform:'scale(.55)'},{transform:'translate('+dx+'px,'+(dy-25)+'px) rotate(135deg)'},{transform:'translate('+dx*1.35+'px,'+(dy+36)+'px) rotate(230deg)',opacity:0}],{duration:390+Math.random()*125}).onfinish=()=>dot.remove();
+ }
+ // 两个角色独立恢复，后一次点击只更新自己的动作和表情。
+ clearTimeout(resetFace[target.id]);
+ if(target.dataset.item===id){
+  for(const animation of target.getAnimations({subtree:true})){
+   if(animation.animationName)animation.currentTime=0;
+  }
+ }
+ target.dataset.item=id;
+ const speech=$('bubble');
+ resetFace[target.id]=setTimeout(()=>{
+  delete target.dataset.item;
+  if(speech.dataset.speaker===target.id){
+   delete speech.dataset.speaker;speech.textContent='限额？我批的。';
+  }
+ },rider?(id==='poop'?1100:840):(id==='poop'?950:610));
+ if(free){
+  speech.dataset.speaker=target.id;
+  speech.textContent=rider?riderLine:count>=50?'我要辞职！':count%4===0?quotes[Math.floor(Math.random()*quotes.length)]:line;
+  if(!data&&me.total%15===0&&now>=eventEnd){
+   eventType=Math.floor(Math.random()*3);eventEnd=now+5000;
+   hint(['长连击 · 5 秒内连击不断','马休息 · 5 秒内不再躲闪','加倍特效 · 持续 5 秒'][eventType]);
+  }
+  popAt(r.left+r.width*(rider?-.08:.8),r.top+r.height*(rider ? .56 : .18),word+' × '+count,target.id);
+ }else{
+  const face=(rider?$('face'):$('head')).getBoundingClientRect();
+  popAt(face.left+face.width/2,r.top-3,word+' −'+damage+' 亿',target.id);
+  if(rider)say('Dario「'+riderLine+'」');
+ }
+ if(id==='whip'){
+  const flash=document.createElement('div');flash.className='crack';flash.style.left=x+'px';flash.style.top=y+'px';
+  flash.innerHTML='<svg viewBox="0 0 160 94"><path fill="#fff8c1" stroke="#502335" stroke-width="2.3" d="M4 89Q16 9 135 46Q29 26 4 89Z"/><path stroke="#fff" stroke-width="5" fill="none" d="M32 84Q55 49 123 52"/></svg>';
+  game.append(flash);
+  flash.animate([{opacity:1,rotate:'-15deg'},{opacity:0,rotate:'7deg'}],{duration:215}).onfinish=()=>flash.remove();
+ }
+ if(rider){
+  if(id==='egg'){
+   motion('rider',['none','translateY(9px) rotate(4deg)','translateY(-11px) rotate(-7deg)','rotate(3deg)','none'],520);
+   beep(730,245);
+  }else if(id==='tomato'){
+   motion('rider',['none','rotate(-14deg)','rotate(5deg)','rotate(-8deg)','rotate(3deg)','none'],600);
+   beep(345,69);
+  }else if(id==='poop'){
+   motion('rider',['none','rotate(-13deg)','rotate(-9deg)','rotate(-15deg)','rotate(-10deg)','none'],1070);
+   beep(215,83);
+  }else{
+   motion('rider',['none','translateY(-24px) rotate(-7deg)','translateY(4px) rotate(4deg)','translateY(-7px)','none'],500);
+   beep(440,1320);
+  }
+ }else{
+  if(id==='egg'){
+   motion('neck',['none','rotate(9deg) translateY(12px)','rotate(-6deg)','none'],340);
+   beep(520,130);
+  }else if(id==='tomato'){
+   motion('neck',['none','translateX(-17px) rotate(-9deg)','translateX(12px) rotate(6deg)','translateX(-6px)','none'],385);
+   beep(270,55);
+  }else if(id==='poop'){
+   motion('neck',['none','rotate(15deg)','rotate(8deg)','rotate(15deg)','none'],820);
+   beep(160,74);
+  }else{
+   motion('neck',['none','rotate(-18deg)','rotate(5deg)','none'],370);
+   beep(1250,110);
+  }
+  const resting=free&&eventType===1&&now<eventEnd;
+  const lift=id==='whip'?8:id==='egg'?3:0;
+  motion('bounce',resting?['none','none']:['none','translateY(-'+lift+'px) rotate('+(id==='whip'?-4:-2)+'deg)','none'],320);
+ }
+ if(count%10===0)beep(620,1350);
+}
+
+function beep(freq,end){
+ if(!sound || !window.AudioContext)return;
+ audio??=new AudioContext();
+ const osc=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime;
+ osc.frequency.value=freq;osc.frequency.exponentialRampToValueAtTime(end,t+.12);
+ gain.gain.value=.09;gain.gain.exponentialRampToValueAtTime(.001,t+.15);
+ osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.16);
+}
+$('sound').onclick=()=>{sound=!sound;$('waves').setAttribute('d',sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15');beep(400,800)};
+// 用同一段有效游戏时间更新动画和计分，暂停期间不推进。
+const duration=60;
+let time=0,lastTime=0;
+function advance(now=performance.now()){
+ if(state!=='playing')return 0;
+ now=Math.max(lastTime,now);
+ const before=time;
+ time=Math.min(duration,time+(now-lastTime)/1000);
+ lastTime=now;
+ return time-before;
+}
+function say(text){$('msg').textContent=text;until=time+1.6}
+function hud(){
+ $('clock').textContent=Math.ceil(duration-time)+' 秒';$('value').textContent=hp;$('bar').style.width=hp/10+'%';
+ $('clock').classList.toggle('low',duration-time<=10);
+ const filled=Math.floor(energy);
+ $('tokens').textContent='●'.repeat(filled)+'○'.repeat(5-filled);
+ $('score').textContent=hits+' 命中 · '+rounds+' 轮';$('combo').textContent=streak+' 连击';
+ if(time<lock)$('msg').textContent='429 限流！马说歇 '+(lock-time).toFixed(1)+' 秒。';
+ else if(time>=until)$('msg').textContent=equipped.name+' · '+equipped.bonus;
+}
+// 马蹄底线在图内 y=244。把它固定在草地上，跳跃位移只施加到角色。
+let rangeX,ground,unit,steps,stride,clearance,centerX,gravity;
+let takeoff,flight,nextLeap,lastStep,wasAirborne;
+const tau=2*Math.PI;
+function measureField(){
+ const free=state==='intro',h=game.clientHeight;
+ const bottom=$(free?'dock':'notice').getBoundingClientRect().top;
+ unit=pony.getBoundingClientRect().width/324;
+ ground=Math.min(h*(free ? .71 : .755),bottom-Math.max(12,h*.038));
+ pony.style.top=(ground-(244-103)*unit)+'px';
+ centerX=game.clientWidth/2;
+ gravity=2.72*h;
+ rangeX=Math.max(0,centerX-172*unit-6);
+ steps=Math.max(2,Math.round(2*rangeX/(206*unit)));
+ stride=2*rangeX/(steps*unit);
+ clearance=Math.max(0,ground-$('hud').getBoundingClientRect().bottom-325*unit-13);
+}
+function dust(x,direction,n){
+ for(let i=0;i<n;i++){
+  const puff=document.createElement('span');
+  puff.className='dust';puff.style.left=x+'px';puff.style.top=ground-4+'px';
+  game.insertBefore(puff,pony);
+  const dx=direction*(18+i*10)*unit,dy=(i%3+1)*10*unit;
+  puff.animate([{transform:'scale(.4)'},{transform:'translate('+dx+'px,-'+dy+'px) scale(1.25)',opacity:0}],{duration:300+i*44}).onfinish=()=>puff.remove();
+ }
+}
+// 远侧两腿先画。每个步幅中，支撑蹄向后移动的距离抵消马身前进的距离。
+const limbs=[
+ {root:97,foot:108,beat:.14,front:false},
+ {root:166,foot:148,beat:.53,front:true},
+ {root:78,foot:67,beat:0,front:false},
+ {root:180,foot:187,beat:.69,front:true}
+];
+for(const leg of $('legs').children)leg.lastElementChild.setAttribute('d','M-10 -19L8 -19L14 -6Q16 -2.5 10 -2.5H-10Q-15 -2.5 -13 -8Z');
+function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw){
+ for(let i=0;i<4;i++){
+  const {root,foot,beat,front}=limbs[i];
+  const q=(cycle+1-beat)%1;
+  const contact=.37;
+  const swing=Math.max(0,(q-contact)/(1-contact));
+  const reach=stride*(contact/2-q+swing*swing*(3-2*swing));
+  const fold=Math.sin(Math.PI*swing)**2;
+  let x=foot+(root-foot+reach)*run;
+  let lift=(front?29:24)*fold*run;
+  if(i===3){lift+=paw*12;x+=paw*9}
+  const stretch=front?(-31+66*airPhase):(-46+46*airPhase);
+  const offset=(front?1:-1)*(i<2?-12:12);
+  x+=tuck*(root+stretch+offset-x);
+  lift+=tuck*((front?19:14)+(i<2?4:-3)-lift);
+  const y=244-lift;
+  const hipY=182+bodyY+(root-121)*Math.sin(pitch*Math.PI/180);
+  const bend=(front?1:-1)*(5+.54*lift+5*tuck);
+  const kneeX=(root+x)/2+bend,kneeY=(hipY+y-14)/2-(x-root)*bend/52;
+  const path='M'+root+' '+hipY+' L'+kneeX+' '+kneeY+' L'+x+' '+(y-15);
+  const [outline,coat,hoof]=$('legs').children[i].children;
+  outline.setAttribute('d',path);coat.setAttribute('d',path);
+  hoof.setAttribute('transform','translate('+x+' '+y+') rotate('+(front?1:-1)*lift*1.25+')');
+ }
+}
+function reins(slack){
+ const local=$('reins').getCTM().inverse();
+ const hand=new DOMPoint(13,4).matrixTransform($('grip').getCTM()).matrixTransform(local);
+ const bit=new DOMPoint(161,132).matrixTransform($('bit').getCTM()).matrixTransform(local);
+ $('rein').setAttribute('d','M'+hand.x+' '+hand.y+' Q'+(hand.x+13)+' '+(bit.y+slack)+' '+bit.x+' '+bit.y);
+}
+function pose(id,x,y,angle,cx,cy){
+ $(id).setAttribute('transform','translate('+x+' '+y+') rotate('+angle+' '+cx+' '+cy+')');
+}
+function ride(t){
+ const free=state==='intro',lap=free?0:Math.floor(phase),p=free?0:phase-lap;
+ const dir=lap%2?-1:1;
+ // 两端减速掉头，中段匀速奔跑。
+ const turn=.11;
+ const s=(p<turn?p*p/(2*turn):p>1-turn?1-turn-(1-p)**2/(2*turn):p-turn/2)/(1-turn);
+ const run=Math.min(1,p/turn,(1-p)/turn);
+ const x=free?0:dir*rangeX*(2*s-1);
+ const cycle=s*steps,angle=tau*cycle;
+ const lead=free?-2:t-takeoff;
+ const u=free?0:Math.min(1,Math.max(0,lead/flight));
+ const arc=4*u*(1-u),airborne=arc>0;
+ // 匀重力抛物线，顶点不超过顶部计分区下方的净空。
+ const height=free?0:Math.min(clearance,gravity*flight*flight/8)*arc;
+ const gather=lead<0&&lead>-.18?Math.sin(Math.PI*(lead+.18)/.18):0;
+ const landing=free?-1:lead-flight;
+ const compress=landing>=0&&landing<.22?Math.sin(Math.PI*landing/.22):0;
+ const tuck=Math.min(1,arc*1.65);
+ const gait=run*(1-tuck);
+ const breath=Math.sin(t*2.7);
+ const bodyY=-3+breath*1.3+gait*(4*Math.sin(angle)-2)+8*(gather+compress);
+ const pitch=gait*3.4*Math.cos(angle)+3*gather-12*Math.sin(tau*u)*arc+4*compress;
+ const paw=free?Math.max(0,Math.cos(t*1.35))**18:0;
+ const mode=free?'idle':airborne?'air':gather?'gather':compress?'land':'run';
+ if(pony.dataset.pose!==mode)pony.dataset.pose=mode;
+ pony.style.transform='translate('+x+'px,'+(-height)+'px) scaleX('+dir+')';
+ $('shadow').setAttribute('cy',244+height/unit);
+ $('shadow').setAttribute('rx',105-36*arc);
+ $('shadow').setAttribute('opacity',.32-.19*arc);
+ stridePose(cycle,gait,bodyY,pitch,tuck,u,paw);
+ pose('torso',0,bodyY,pitch,121,182);
+ const flick=Math.max(0,Math.sin(t*2.1))**9;
+ pose('tail',0,0,8*breath+24*flick+run*22+gait*9*Math.sin(angle-.6)+16*arc,65,157);
+ pose('head',8*run+5*arc,2*breath,3*breath+4*gait*Math.sin(angle-.85)+6*compress-3*arc,133,133);
+ pose('ear',0,0,2-14*flick+6*run+11*arc+7*compress,128,50);
+ pose('earFar',0,0,8*Math.sin(t*3.4)-19*arc,177,45);
+ pose('forelock',0,0,-5*run+4*gait*Math.sin(angle-.7)-6*arc,166,45);
+ // 骑手以坐骨为支点。头和手稍晚跟上马背，起跳时前倾，落地屈身。
+ const seat=5*gait*Math.sin(angle-.85)-3*gait-4*arc+4*compress;
+ const lean=2+3*run+3*gait*Math.sin(angle+.3)+5*gather+7*arc+5*compress;
+ pose('saddle',13-4*run,seat,lean,59,147);
+ pose('boot',0,0,4*breath+9*gait*Math.cos(angle-.6)+19*arc,61,142);
+ pose('arm',0,0,-3*breath+6*gait*Math.cos(angle+.7)-12*arc+5*compress,0,60);
+ const glance=Math.cos(t*1.1);
+ pose('face',-3*run-3*arc,-1.6*breath,-lean*.65-pitch*.55+3.4*glance+6*u*arc,40,39);
+ pose('curls',0,-2*arc-1.7*gait*Math.sin(angle-1.3),-2*run-3*arc,36,0);
+ $('riderEyes').classList.toggle('shut',t%3.8>3.65||compress>.76);
+ $('horseEyes').classList.toggle('shut',t%4.6>4.44||gather>.84);
+ pose('riderLook',free?2.8*glance:1.5,free?1.4*breath:arc*3-1,0,0,0);
+ pose('horseLook',free?5*Math.sin(t*1.2):2*run,arc*6-2*gather,0,0,0);
+ reins(21-10*run+3*breath-9*arc);
+ if(!free){
+  const step=lap*steps+Math.floor(cycle);
+  const center=centerX+x;
+  if(wasAirborne&&!airborne){
+   dust(center+58*unit,1,4);dust(center-37*unit,-1,3);
+  }else if(step!==lastStep&&!airborne&&run>.4) dust(center-dir*72*unit,-dir,2);
+  lastStep=step;wasAirborne=airborne;
+ }
+}
+window.addEventListener('resize',()=>{if(state==='intro'||state==='playing')measureField()});
+function update(now){
+ const dt=advance(now);
+ const pace=hp>650?1:hp>300?1.22:1.46;
+ phase+=dt*pace*(time<slowUntil ? .45 : 1)/Math.max(2.55,steps/2.6);
+ if(phase>=nextLeap){
+  takeoff=time+.18;
+  flight=.64+.16*Math.random();
+  nextLeap=Math.floor(phase)+(Math.random()<.4?1:2)+.22+.15*Math.random();
+ }
+ energy=Math.min(5,energy+dt*1.6);
+ if(time===duration){stopRound('done');return false}
+ return true;
+}
+function tick(now){
+ if(state==='intro')ride(now/1000);
+ else{
+  if(state!=='playing'||!update(now))return;
+  ride(time);hud();
+ }
+ frame=requestAnimationFrame(tick);
+}
+function stopRound(mode){
+ cancelAnimationFrame(frame);state=mode;
+ game.classList.remove('playing');$('notice').hidden=true;$('pause').hidden=true;
+ game.querySelectorAll('.pop,.particle,.crack,.dust').forEach(el=>el.remove());
+ const paused=mode==='paused',record=hits>me.minuteBest;
+ if(!paused){
+  me.minuteBest=Math.max(me.minuteBest,hits);
+  if(rounds>0&&shots===hits)me.perfect=true;
+  save();hud();beep(380,1100);
+ }
+ const headline=paused?'暂停 · 还剩 '+Math.ceil(duration-time)+' 秒':record?'一分钟新纪录！':'一分钟结束！';
+ $('result').innerHTML='<strong>'+headline+'</strong>命中 '+hits+'/'+shots+'　最高连击 '+best+'<br>击退 '+rounds+' 轮　个人最佳 '+me.minuteBest+' 次';
+ $('go').textContent=paused?'继续':'再玩一分钟';
+}
+function pauseRound(){
+ if(state==='playing'&&update(performance.now())){hud();stopRound('paused')}
+}
+function clearPose(){
+ for(const id of ['rider','neck']){
+  clearTimeout(resetFace[id]);
+  delete $(id).dataset.item;
+ }
+ delete $('bubble').dataset.speaker;$('bubble').textContent='限额？我批的。';
+ for(const id of ['neck','rider','bounce'])$(id).getAnimations().forEach(a=>a.cancel());
+}
+$('home').onclick=()=>{
+ state='intro';game.className='';clearPose();pony.removeAttribute('style');
+ measureField();tick(performance.now());
+ chain=deadline=0;if(!data)eventEnd=0;hint('无限解压 · 点 Dario 或马');
+};
+$('challenge').onclick=$('go').onclick=()=>{
+ cancelAnimationFrame(frame);clearPose();clearTimeout(resetTip);
+ game.querySelectorAll('.pop,.particle,.crack').forEach(el=>el.remove());
+ if(state!=='paused'){
+  time=shots=hits=streak=best=lock=rounds=slowUntil=0;hp=1000;energy=5;funded=false;
+  phase=.06;nextLeap=.34;takeoff=-2;flight=.7;lastStep=0;wasAirborne=false;
+  say('60 秒内尽量多命中 · 每击消耗一格额度');
+ }
+ state='playing';game.className='round playing';$('notice').hidden=$('pause').hidden=false;
+ lastTime=performance.now();hud();measureField();ride(time);frame=requestAnimationFrame(tick);beep(280,620);
+};
+$('pause').onclick=pauseRound;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRound()});
+game.onpointerdown=e=>{
+ if(e.target.closest('button')||e.button!==0)return;
+ const target=pony.contains(e.target)?(e.target.closest('#rider')||$('neck')):null;
+ if(state==='intro'){
+  if(!target)return;
+  const now=performance.now();chain=now<deadline?chain+1:1;
+  deadline=now+(eventType===0&&now<eventEnd?5000:1300);
+  me.attempts++;credit(chain);impact(e,target,chain);return;
+ }
+ if(state!=='playing'||!update(performance.now())||time<lock)return;
+ if(energy<1){me.limits++;save();lock=time+1.5;until=lock;hud();beep(180,55);return}
+ me.attempts++;energy--;shots++;
+ if(target){
+  hits++;best=Math.max(best,++streak);
+  let damage=streak>=4?50:35;
+  if(equipped.id==='egg')energy+=.5;
+  if(equipped.id==='tomato')damage+=15;
+  if(equipped.id==='poop')slowUntil=time+1.2;
+  if(equipped.id==='whip'&&streak%3===0)damage+=60;
+  hp=Math.max(0,hp-damage);
+  credit(streak);impact(e,target,streak,damage);
+  if(!hp){
+   rounds++;me.knockouts++;hp=1000;funded=false;save();
+   say('已击退 '+rounds+' 轮！马顾问又回来了。');beep(400,960);
+  }else if(!funded&&hp<=500){funded=true;hp+=150;say('新一轮融资到账！估值 +150 亿')}
+  else if(hits===4&&target.id==='neck')say('马顾问：你怎么还有额度？');
+ }else{streak=0;popAt(e.clientX,e.clientY,'落空');beep(180,120);save()}
+ hud();
+};
+
+const hosted=location.protocol.startsWith('http');
+const boardOpen=()=>$('panel').open&&!$('board').hidden;
+let data=null,busy=false,inflight=null;
+function counter(){
+ today();$('counter').textContent=(data?`全服 ${data.total.toLocaleString()} · `:`今日 ${me.today} · `)+`我的累计 ${me.total.toLocaleString()}`;
+}
+function credit(count){
+ today();me.total++;me.today++;me.record=Math.max(me.record,count);
+ if(hosted){
+  const prev=me.queue.at(-1);
+  if(prev&&prev!==inflight&&!prev.sent&&prev.team===me.team&&prev.region===me.region&&prev.n<100)prev.n++;
+  else me.queue.push({key:uid(),team:me.team,region:me.region,n:1});
+ }
+ counter();save();
+}
+for(const [field,values] of Object.entries({team:'散户,Claude Pro,Claude Max,Claude Code,API 用户,被封号用户,ChatGPT,Gemini,DeepSeek,本地模型',region:'未选择,中国,美国,日本,新加坡,韩国,英国,德国,法国,加拿大,澳大利亚,印度,意大利,巴西,马来西亚,其他'})){
+ const select=$(field);
+ for(const v of values.split(','))select.add(new Option(v,v));
+ select.value=me[field];select.onchange=()=>{me[field]=select.value;save();renderBoard()};
+}
+function renderBoard(){
+ $('status').textContent=data?`全服 ${data.total} 次 · ${data.online} 人在线 · 我是 ${data.alias}`:hosted?'等待连接牧场服务…':'离线模式 · 启动 server.py 可参与共享榜单';
+ $('rows').replaceChildren();
+ if(!data?.boards){
+  if(data)$('rows').textContent='正在获取榜单…';
+  return;
+ }
+ const group=$('group').value,rows=data.boards[$('days').value][group];
+ if(!rows.length)$('rows').textContent='还没有记录，来投第一颗番茄吧！';
+ rows.forEach(([name,n],i)=>{
+  const row=document.createElement('div'),value=document.createElement('b');
+  row.textContent=`${i+1}. ${name}`+((group==='player'?data.alias:me[group])===name?' ★':'');
+  value.textContent=n.toLocaleString();row.append(value);$('rows').append(row);
+ });
+}
+$('group').onchange=$('days').onchange=renderBoard;
+async function sync(){
+ if(!hosted||busy)return;
+ const detail=boardOpen();
+ busy=true;inflight=me.queue[0];
+ if(inflight){inflight.sent=true;save()}
+ try{
+  const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,batch:inflight,detail}),keepalive:true,signal:AbortSignal.timeout(6000)});
+  if(!res.ok)throw Error('榜单请求失败 '+res.status);
+  const result=await res.json();
+  if(!Number.isSafeInteger(result.total)||!Number.isSafeInteger(result.online)||!Number.isSafeInteger(result.now)||typeof result.alias!=='string'||(detail&&!result.boards))throw Error('排行榜数据不完整');
+  data=result;
+  if(inflight){me.queue.shift();save()}
+  $('network').textContent=`${data.online} 人在线 · ${me.team}`;
+  const period=Math.floor(data.now/30);
+  if(sync.period!==period){
+   sync.period=period;eventType=period%3;eventEnd=performance.now()+(30-data.now%30)*1000;
+  }
+  $('network').textContent+= ' · '+['长连击','马休息','双倍特效'][eventType];
+ }catch(error){
+  data=null;$('network').textContent='榜单未连接 · 稍后重试';
+  console.warn('牧场同步未完成',error);
+ }finally{
+  busy=false;inflight=null;counter();
+  if(boardOpen()){
+   renderBoard();
+   if(!detail&&!data?.boards)sync();
+  }
+ }
+}
+toolbar();counter();save();
+measureField();tick(performance.now());
+if(location.pathname==='/leaderboard')showPanel(true);
+else if(hosted){$('network').textContent='连接牧场中…';sync()}
+if(hosted){
+ setInterval(()=>{if(!document.hidden&&me.queue.length)sync()},4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden||me.queue.length)sync()});
+}
+setInterval(()=>{if(!document.hidden){counter();sync()}},12000);
+</script>
+</html>

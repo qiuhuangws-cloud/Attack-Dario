@@ -1,0 +1,13 @@
+*.db
+*.db-*
+*.sqlite*
+.env
+.env.*
+.dev.vars*
+*.pem
+*.key
+.wrangler/
+__pycache__/
+dist/
+tmp/
+*.zip
