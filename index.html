@@ -57,6 +57,11 @@ h1 b{color:#ff5747;font:italic 1000 1.12em Arial;letter-spacing:-.06em;margin:0 
 #rider.delighted #grin{display:block}
 #rider.delighted #laughMouth{transform-origin:45px 33px;animation:chuckle .125s ease-in-out 3}
 @keyframes chuckle{50%{transform:scale(1.05,.52)}}
+#dismay,#droop,.bankrupt #pony .calm,.bankrupt #pony #grin,.bankrupt #rider .expression>g>:not(.riderEffect),.bankrupt #head .expression{display:none}
+.bankrupt #dismay,.bankrupt #droop{display:block}
+.bankrupt #pony #glasses,.bankrupt #pony #forearm{animation:none}
+.bankrupt #pony #cheeks{fill:#ffaa65}
+.bankrupt #pony #head>path:first-child{fill:#bb774c}
 #bubble{left:calc(50% + min(25dvh,38vw));top:34%;padding:10px 15px;max-width:22vw;background:white;border:3px solid;border-radius:22px;transform:rotate(5deg);box-shadow:0 3px;font-size:clamp(13px,2.25dvh,21px)}
 #bubble:after{content:'';position:absolute;bottom:-10px;left:12%;width:15px;height:15px;background:white;border:solid;border-width:0 0 3px 3px;transform:skew(-25deg) rotate(-25deg)}
 #bubble[data-speaker=rider]{background:#fff3c2}
@@ -79,11 +84,18 @@ h1 b{color:#ff5747;font:italic 1000 1.12em Arial;letter-spacing:-.06em;margin:0 
 #modes #endless{background:#ffdb47;color:#332236}
 #modes #challenge:hover{background:#583855}
 .playing{cursor:crosshair}.round #pony{width:min(31dvh,44vw)}
-#hud{top:16px;left:3%;width:min(500px,69%);text-align:left;font-size:clamp(14px,2.4dvh,20px)}
-#clock{float:right;font-variant-numeric:tabular-nums}
-#clock.low{color:#a01933}
-#track{border:3px solid;border-radius:14px;background:#fff8dd;overflow:hidden;margin:6px 0;height:19px}
-#bar{height:100%;background:#ff5846;transition:width .15s}
+#hud{top:16px;left:3%;width:min(440px,69%);text-align:left;font-size:clamp(14px,2.4dvh,20px);font-variant-numeric:tabular-nums}
+#price{display:flex;align-items:center;gap:.4em;line-height:1.25;white-space:nowrap}
+#price b{font-size:1.23em}
+#clock{margin-left:auto;background:#39263e;color:white;padding:.17em .55em;border-radius:1em}
+#clock.low{background:#aa2636}
+#track{display:flex;align-items:center;border:3px solid #39263e;border-radius:12px;background:#fff9e9;overflow:hidden;margin:5px 0;height:clamp(39px,7.4dvh,70px);color:#dc4733}
+#track svg{flex:1;min-width:0;height:100%}
+#rate{flex:none;padding:0 8px;color:#376639;font-size:.73em}
+.bankrupt #rate{color:#ad2532}
+.bankrupt #price b{color:#951930}
+#stamp{position:absolute;right:5%;top:22%;display:none;transform:rotate(-11deg);font-size:clamp(20px,4.5dvh,44px);font-weight:1000;color:#ae2430;background:#fff5d8f5;letter-spacing:.12em;text-align:center;border:solid .1em;border-radius:.26em;box-shadow:inset 0 0 0 .065em #fff5d8,inset 0 0 0 .115em #ae2430,0 .08em #45273a40;padding:.04em .1em .04em .26em}
+.bankrupt #stamp{display:block}
 #tokens{color:#ffda45;-webkit-text-stroke:1px #332236}
 #statusLine{display:flex;justify-content:space-between;gap:3px;font-size:.93em}
 #notice{bottom:calc(3.3dvh + clamp(50px,7.9dvh,76px) + 2dvh);width:100%}
@@ -159,7 +171,7 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  #tip{position:absolute;bottom:calc(100% + 8px);font-size:12px;padding:2px 9px}
  #items,#modes{gap:5px}#items button{width:11.8vw;height:clamp(36px,11dvh,49px);padding:2px;font-size:12px;gap:1px;border-radius:13px}
  #items svg{width:min(8.5dvh,4.5vw)}#modes button{padding:0 7px;gap:4px;height:30px;font-size:12px}
- #modes svg{width:1.1em}#hud{top:6px;font-size:13px;width:46%}#track{margin:3px 0;height:12px}
+ #modes svg{width:1.1em}#hud{top:6px;font-size:13px;width:46%}#track{margin:3px 0;height:29px}#rate{top:1px;font-size:11px}
  #notice{bottom:calc(7dvh + clamp(36px,11dvh,49px))}#msg{padding:3px 10px;font-size:12px}
  #result{font-size:14px;padding:10px 24px}
 }
@@ -167,6 +179,12 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  #modes svg,#profile svg{display:none}#items button{width:13vw}#tools #profile{padding:4px}
  #intro h1{font-size:min(5.2vw,8dvh)}
 }
+@media(max-width:540px){
+ #brand{font-size:12px}#rate{font-size:11px;padding:0 5px}
+ #stamp{right:5%;top:18%;font-size:clamp(21px,7vw,31px)}
+}
+@media(max-height:520px){#stamp{right:7%;top:18%;font-size:23px}}
+@media(max-width:354px){#brand{display:none}}
 </style>
 <main id="game">
 <svg id="scene" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
@@ -287,6 +305,18 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
     </g>
     <path class="riderEffect" stroke="#ec8412" stroke-width="2" fill="#fff275" d="M-20 10L-16 22L-6 25L-16 28L-20 40L-24 28L-33 25L-24 22Z"/>
    </g>
+   <g id="dismay">
+    <path d="M9 8Q22 7 28 1M55 0Q60 5 72 5" stroke-width="3.4" fill="none"/>
+    <g id="lostEyes" fill="none">
+     <path d="M15 11l16 6M57 15l13 -6" stroke-width="3.6"/>
+     <path d="M22 17v3M64 16v3" stroke-width="4.4"/>
+    </g>
+    <path d="M32 46Q39 35 46 40Q56 35 62 45Z" fill="#753144" stroke-width="3"/>
+    <g id="tears" fill="#93eaff" stroke-width="2.2">
+     <path d="M10 28Q17 41 10 43Q1 44 10 28Z"/>
+     <path d="M74 26Q84 39 76 41Q68 42 74 26Z"/>
+    </g>
+   </g>
    <g class="expression">
     <g class="egg">
      <path d="M17 11L30 16L20 20" fill="none"/><circle cx="65" cy="13" r="4" fill="#331d36"/>
@@ -329,8 +359,10 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
     </g>
    </g>
   </g>
-  <path d="M76 57Q93 61 99 81L114 75Q124 70 129 83Q136 99 106 108Q80 113 73 83"/>
-  <path d="M102 82L111 105" stroke="#442945" stroke-width="9" fill="none"/>
+  <g id="farArm">
+   <path d="M76 57Q93 61 99 81L114 75Q124 70 129 83Q136 99 106 108Q80 113 73 83"/>
+   <path d="M102 82L111 105" stroke="#442945" stroke-width="9" fill="none"/>
+  </g>
   <g id="arm"><g id="forearm">
    <path d="M-11 51Q-30 54 -24 73Q-17 98 17 88L38 80L33 61L2 66L-1 57"/>
    <path d="M23 64L30 84" stroke="#442945" stroke-width="9"/>
@@ -370,6 +402,12 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
    <path class="airFace" d="M197 144Q209 138 219 145Q209 154 197 144Z" fill="#ff8180" stroke="none"/>
   </g>
   <circle id="bit" cx="163" cy="132" r="8" stroke-width="3.8" fill="#ffda52"/>
+  <g id="droop" fill="none" stroke-width="5">
+   <path d="M131 83Q151 83 162 72M192 67Q201 75 219 74"/>
+   <path d="M193 145Q205 130 221 141"/>
+   <path d="M151 85v5M201 78v5" stroke-width="8"/>
+   <path d="M122 76Q106 94 115 97Q127 99 122 76Z" fill="#a2e6ff" stroke-width="3"/>
+  </g>
   <g class="expression">
    <g class="egg">
     <path fill="none" stroke-width="7" d="M138 75l21 10-20 10"/>
@@ -423,10 +461,19 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
 </svg></div>
 <div id="bubble">限额？我批的。</div>
 <div id="hud">
- <span id="clock"></span>估值 <span id="value"></span> 亿
- <div id="track"><div id="bar"></div></div>
+ <div id="price"><span><span id="brand">Anthropic </span>估值</span><b><span id="value"></span> 亿</b><span id="clock"></span></div>
+ <div id="track">
+  <svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-label="本局估值走势">
+   <path d="M0 30H360M90 0V60M180 0V60M270 0V60" fill="none" stroke="#e3d7bb" stroke-dasharray="3 4"/>
+  <path id="area" fill="currentColor" opacity=".15"/>
+   <path id="trend" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>
+   <circle id="lastPrice" r="4" fill="currentColor"/>
+  </svg>
+  <span id="rate"></span>
+ </div>
  <div id="statusLine"><span id="tokens" aria-label="额度"></span><span id="score"></span><span id="combo"></span></div>
 </div>
+<div id="stamp" aria-live="polite">破产</div>
 <div id="tools">
  <button class="free" id="profile"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="#fff" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="5" rx="1" fill="#ffcf37"/><path d="M8 12H16M8 16H14"/></svg>战绩</button>
  <button id="pause" aria-label="暂停">Ⅱ</button><button id="sound" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"><path fill="currentColor" d="M2 9H6L12 4V20L6 15H2Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button></div>
@@ -463,7 +510,9 @@ const tools=[
  {id:'poop',icon:'iPoop',name:'大粪',hit:'臭晕',effect:'臭得直晃头',bonus:'让马减速 1.2 秒',colors:['#91512f','#adcc42'],line:'申请远程办公！',riderHit:'捂鼻',riderLine:'快清空缓存！',encore:'捂好鼻子了，继续！',pitch:.86},
  {id:'whip',icon:'iWhip',name:'鞭子',hit:'啪！',effect:'马惊起跳',bonus:'每 3 连击额外扣 60 亿',colors:['#ffdb28','#fffdee'],line:'马上加急！',riderHit:'一激灵',riderLine:'哎哟！',encore:'刚才那下能重试吗？',pitch:1.13}
 ];
-let audio, sound=true, state='intro', frame, hp, energy, lock, hits, shots, streak, best, funded, phase, until, rounds, slowUntil;
+let audio, sound=true, state='intro', frame, valuation, energy, lock, hits, shots, streak, best, phase, until, slowUntil;
+const initialValue=1000,growth=60;
+let zeroAt=null,rearAt,lowest,chartPeak,historyPoints=[];
 let chain=0,deadline=0,resetTip,eventEnd=0,eventType=-1;
 const resetFace={rider:0,neck:0};
 let grinTimer,riderHits=0,lastRiderHit=0;
@@ -471,7 +520,7 @@ const prompts=['别停，快断连了！','马歇着，冲我来！','再来，�
 
 const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-const me={total:0,attempts:0,record:0,wins:0,fast:0,limits:0,perfect:false,item:'egg',minuteBest:0,knockouts:0,region:'自动',queue:[],id:uid()};
+const me={total:0,attempts:0,record:0,wins:0,fast:0,limits:0,perfect:false,item:'egg',minuteBest:0,fastestZero:null,region:'自动',queue:[],id:uid()};
 try{Object.assign(me,JSON.parse(localStorage.getItem('pasture2')))}catch{$('network').textContent='本次会话 · 未保存'}
 // 沿用旧存档的手选地区、成绩和待同步批次。
 if(me.region==='未选择')me.region='自动';
@@ -497,7 +546,7 @@ function toolbar(){
   btn.onclick=()=>{
    equipped=tool;me.item=tool.id;save();
    for(const b of $('items').children)b.setAttribute('aria-pressed',b===btn);
-   if(state==='playing'){say(tool.name+' · '+tool.bonus);hud()}
+   if(state==='playing'){say(tool.name+' · '+(zeroAt===null?tool.bonus:'归零后继续计分'));hud()}
    else hint(tool.name+' · 限时'+tool.bonus);
   };
   $('items').append(btn);
@@ -513,9 +562,9 @@ function showPanel(board){
   if(earned.length===9)earned.push('AGI 已实现');
   const lines=['今天命中 '+me.today+' 次　累计 '+me.total+' 次',
    '命中率 '+(me.attempts?Math.round(me.total/me.attempts*100):0)+'%　最高连击 '+me.record,
-   '一分钟最佳 '+me.minuteBest+' 次　累计击退 '+me.knockouts+' 轮',
+   '一分钟最佳 '+me.minuteBest+' 次'+(me.fastestZero===null?'':'　最快归零 '+me.fastestZero.toFixed(2)+' 秒'),
    '限流 '+me.limits+' 次　成就 '+earned.length+'/10',earned.join(' · ')||'点 Dario 或马解锁首个成就'];
-  if(state==='done'||state==='paused')lines.unshift((state==='done'?'一分钟成绩':'本局已用 '+Math.floor(time)+' 秒')+' · 命中 '+hits+'/'+shots+' · 击退 '+rounds+' 轮');
+  if(state==='done'||state==='paused')lines.unshift((state==='done'?'一分钟成绩':'本局已用 '+Math.floor(time)+' 秒')+' · 命中 '+hits+' 次 · '+valuationReport());
 
   $('records').textContent=lines.join('\n');
   const text='《攻击 Dario 的马》\n'+lines.join('\n')+'\n申诉已提交，审核员还是那匹马。';
@@ -548,12 +597,13 @@ function motion(id,poses,duration){
 }
 function impact(e,target,count,damage){
  const x=e.clientX,y=e.clientY,now=performance.now(),free=state==='intro';
+ const broke=!free&&zeroAt!==null;
  const rider=target.id==='rider';
  const {id,colors,line,riderLine,encore,pitch}=equipped;
  const rate=pitch*(.97+.06*Math.random());
  riderHits=rider?(count>1&&now-lastRiderHit<1400?riderHits+1:1):0;
  if(rider)lastRiderHit=now;
- const eager=riderHits>=3;
+ const eager=!broke&&riderHits>=3;
  const quip=eager?prompts[Math.floor((riderHits-3)/3)%prompts.length]:riderLine;
  const word=rider?equipped.riderHit:equipped.hit;
  const extra=free&&eventType===2&&now<eventEnd;
@@ -577,7 +627,7 @@ function impact(e,target,count,damage){
  }
  target.dataset.item=id;
  const speech=$('bubble');
- if(rider){
+ if(rider&&!broke){
   clearTimeout(grinTimer);
   target.classList.toggle('delighted',eager);
   if(!eager)grinTimer=setTimeout(()=>{
@@ -603,14 +653,20 @@ function impact(e,target,count,damage){
   popAt(r.left+r.width*(rider?-.08:.8),r.top+r.height*(rider ? .56 : .18),word+' × '+count,target.id);
  }else{
   const face=(rider?$('face'):$('head')).getBoundingClientRect();
-  popAt(face.left+face.width/2,r.top-3,word+' −'+damage+' 亿',target.id);
-  if(rider)say('Dario「'+quip+'」');
+  popAt(face.left+face.width/2,r.top-3,damage>0?word+' −'+damage+' 亿':'命中 +1',target.id);
+  if(!broke&&rider)say('Dario「'+quip+'」');
  }
  if(id==='whip'){
   const flash=document.createElement('div');flash.className='crack';flash.style.left=x+'px';flash.style.top=y+'px';
   flash.innerHTML='<svg viewBox="0 0 160 94"><path fill="#fff8c1" stroke="#502335" stroke-width="2.3" d="M4 89Q16 9 135 46Q29 26 4 89Z"/><path stroke="#fff" stroke-width="5" fill="none" d="M32 84Q55 49 123 52"/></svg>';
   game.append(flash);
   flash.animate([{opacity:1,rotate:'-15deg'},{opacity:0,rotate:'7deg'}],{duration:215}).onfinish=()=>flash.remove();
+ }
+ if(broke){
+  motion(target.id,['none',rider?'translateY(6px) rotate(-4deg)':'rotate(7deg)','none'],245);
+  beep(rider?218:159,63);
+  playCry(rider,.82*rate,false,true);
+  return;
  }
  if(rider){
   if(id==='egg'){
@@ -748,7 +804,7 @@ function makeCry(rider){
  for(let i=0;i<pcm.length;i++)pcm[i]*=.32/peak;
  return buf;
 }
-function playCry(rider,rate,eager){
+function playCry(rider,rate,eager,somber=false){
  const voice=rider?voices.rider:voices.horse;
  // 同一角色的叫声不叠加，另一个角色仍可独立出声。
  if(voice.playing||!enableAudio())return;
@@ -762,7 +818,8 @@ function playCry(rider,rate,eager){
   clip.disconnect();
   if(voice.playing===clip)voice.playing=null;
  };
- clip.start(audio.currentTime+.018,eager ? .46 : 0);
+ if(somber&&rider)clip.start(audio.currentTime+.018,0,.46);
+ else clip.start(audio.currentTime+.018,eager ? .46 : 0);
 }
 function beep(freq,end){
  if(!enableAudio())return;
@@ -786,17 +843,48 @@ function advance(now=performance.now()){
  const before=time;
  time=Math.min(duration,time+(now-lastTime)/1000);
  lastTime=now;
+ // 只按本局已走过的整秒增长。掉帧时补齐整秒，首次归零后永久停在零。
+ const seconds=Math.floor(time)-Math.floor(before);
+ if(seconds>0){
+  if(zeroAt===null)valuation+=seconds*growth;
+  markPrice(Math.floor(time));
+ }
  return time-before;
+}
+function markPrice(t){
+ lowest=Math.min(lowest,valuation);
+ chartPeak=Math.max(chartPeak,valuation);
+ historyPoints.push([t,valuation]);
+ const points=historyPoints.map(([s,v])=>(5+350*s/duration).toFixed(2)+','+(55-49*v/chartPeak).toFixed(2));
+ const line='M'+points.join(' L'),[x,y]=points.at(-1).split(',');
+ $('track').style.color=valuation>initialValue?'#26835a':'#dc4733';
+ $('trend').setAttribute('d',line);
+ $('area').setAttribute('d',line+' V60 H5 Z');
+ $('lastPrice').setAttribute('cx',x);$('lastPrice').setAttribute('cy',y);
+}
+function valuationReport(){
+ return zeroAt===null?'估值 '+valuation+' 亿 · 最低 '+lowest+' 亿':'估值 0 亿 · '+zeroAt.toFixed(2)+' 秒破产';
+}
+function bankruptcy(){
+ zeroAt=time;
+ rearAt=takeoff<=time&&takeoff+flight>time?takeoff+flight:time;
+ if(takeoff>time)takeoff=-2;
+ clearPose();silence();
+ game.classList.add('bankrupt');
+ until=time+3.6;
 }
 function say(text){$('msg').textContent=text;until=time+1.6}
 function hud(){
- $('clock').textContent=Math.ceil(duration-time)+' 秒';$('value').textContent=hp;$('bar').style.width=hp/10+'%';
+ $('clock').textContent=Math.ceil(duration-time)+' 秒';$('value').textContent=valuation.toLocaleString();
+ $('rate').textContent=zeroAt===null?'每秒 +'+growth+' 亿':'已锁定 0 亿';
  $('clock').classList.toggle('low',duration-time<=10);
  const filled=Math.floor(energy);
  $('tokens').textContent='●'.repeat(filled)+'○'.repeat(5-filled);
- $('score').textContent=hits+' 命中 · '+rounds+' 轮';$('combo').textContent=streak+' 连击';
- if(time<lock)$('msg').textContent='429 限流！马说歇 '+(lock-time).toFixed(1)+' 秒。';
- else if(time>=until)$('msg').textContent=equipped.name+' · '+equipped.bonus;
+ $('score').textContent=hits+' 命中';$('combo').textContent=streak+' 连击';
+ if(zeroAt!==null&&time-zeroAt<1.8)$('msg').textContent='Dario「等等……我的估值呢？」';
+ else if(zeroAt!==null&&time-zeroAt<3.6)$('msg').textContent='马顾问「那我下个月的草料呢？」';
+ else if(time<lock)$('msg').textContent='429 限流！马说歇 '+(lock-time).toFixed(1)+' 秒。';
+ else if(time>=until)$('msg').textContent=zeroAt===null?equipped.name+' · '+equipped.bonus:'估值已锁定 0 亿 · 继续连击';
 }
 // 马蹄底线在图内 y=244。把它固定在草地上，跳跃位移只施加到角色。
 let rangeX,ground,unit,steps,stride,clearance,centerX,gravity;
@@ -832,7 +920,7 @@ const limbs=[
  {root:180,foot:187,beat:.69,front:true}
 ];
 for(const leg of $('legs').children)leg.lastElementChild.setAttribute('d','M-10 -19L8 -19L14 -6Q16 -2.5 10 -2.5H-10Q-15 -2.5 -13 -8Z');
-function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw){
+function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw,rear){
  for(let i=0;i<4;i++){
   const {root,foot,beat,front}=limbs[i];
   const q=(cycle+1-beat)%1;
@@ -847,6 +935,10 @@ function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw){
   const offset=(front?1:-1)*(i<2?-12:12);
   x+=tuck*(root+stretch+offset-x);
   lift+=tuck*((front?19:14)+(i<2?4:-3)-lift);
+  if(front){
+   x+=rear*(i===3?24:13);
+   lift+=rear*(i===3?55:43);
+  }
   const y=244-lift;
   const hipY=182+bodyY+(root-121)*Math.sin(pitch*Math.PI/180);
   const bend=(front?1:-1)*(5+.54*lift+5*tuck);
@@ -857,22 +949,40 @@ function stridePose(cycle,run,bodyY,pitch,tuck,airPhase,paw){
   hoof.setAttribute('transform','translate('+x+' '+y+') rotate('+(front?1:-1)*lift*1.25+')');
  }
 }
-function reins(slack){
+function reins(slack,release){
  const local=$('reins').getCTM().inverse();
  const hand=new DOMPoint(13,4).matrixTransform($('grip').getCTM()).matrixTransform(local);
  const bit=new DOMPoint(161,132).matrixTransform($('bit').getCTM()).matrixTransform(local);
- $('rein').setAttribute('d','M'+hand.x+' '+hand.y+' Q'+(hand.x+13)+' '+(bit.y+slack)+' '+bit.x+' '+bit.y);
+ const x=hand.x+(91-hand.x)*release,y=hand.y+(151-hand.y)*release;
+ $('rein').setAttribute('d','M'+x+' '+y+' Q'+(x+13)+' '+(bit.y+slack+24*release)+' '+bit.x+' '+bit.y);
 }
 function pose(id,x,y,angle,cx,cy){
  $(id).setAttribute('transform','translate('+x+' '+y+') rotate('+angle+' '+cx+' '+cy+')');
 }
+// 先落地、急停、扬蹄，再恢复成慢步。用游戏时间保证暂停时姿势也停住。
+function trot(age){
+ if(age<=0)return 1.46;
+ if(age<.24)return 1.46*(1-age/.24);
+ return .55*Math.max(0,Math.min(1,(age-1.45)/.65));
+}
 function ride(t){
  const free=state==='intro',lap=free?0:Math.floor(phase),p=free?0:phase-lap;
+ const broke=!free&&zeroAt!==null;
+ const elapsed=broke?t-zeroAt:0,age=broke?t-rearAt:0;
+ const rear=age>.12&&age<1.04?Math.sin(Math.PI*(age-.12)/.92)**2:0;
+ const shock=broke?Math.sin(55*elapsed)*Math.exp(-5*elapsed):0;
+ const slip=Math.min(1,elapsed/.46);
+ const bend=Math.min(1,Math.max(0,(age-.52)/.83));
+ const slump=bend*bend*(3-2*bend);
+ if(broke){
+  const stamp=Math.max(0,1-elapsed/.28);
+  $('stamp').style.transform='rotate(-11deg) scale('+(1+stamp*stamp*.65)+')';
+ }
  const dir=lap%2?-1:1;
  // 两端减速掉头，中段匀速奔跑。
  const turn=.11;
  const s=(p<turn?p*p/(2*turn):p>1-turn?1-turn-(1-p)**2/(2*turn):p-turn/2)/(1-turn);
- const run=Math.min(1,p/turn,(1-p)/turn);
+ const run=Math.min(1,p/turn,(1-p)/turn)*(broke?Math.min(1,trot(age)*1.75):1);
  const x=free?0:dir*rangeX*(2*s-1);
  const cycle=s*steps,angle=tau*cycle;
  const lead=free?-2:t-takeoff;
@@ -886,8 +996,8 @@ function ride(t){
  const tuck=Math.min(1,arc*1.65);
  const gait=run*(1-tuck);
  const breath=Math.sin(t*2.7);
- const bodyY=-3+breath*1.3+gait*(4*Math.sin(angle)-2)+8*(gather+compress);
- const pitch=gait*3.4*Math.cos(angle)+3*gather-12*Math.sin(tau*u)*arc+4*compress;
+ const bodyY=-3+breath*1.3+gait*(4*Math.sin(angle)-2)+8*(gather+compress)-13*rear;
+ const pitch=gait*3.4*Math.cos(angle)+3*gather-12*Math.sin(tau*u)*arc+4*compress-22*rear;
  const paw=free?Math.max(0,Math.cos(t*1.35))**18:0;
  const mode=free?'idle':airborne?'air':gather?'gather':compress?'land':'run';
  if(pony.dataset.pose!==mode)pony.dataset.pose=mode;
@@ -895,29 +1005,33 @@ function ride(t){
  $('shadow').setAttribute('cy',244+height/unit);
  $('shadow').setAttribute('rx',105-36*arc);
  $('shadow').setAttribute('opacity',.32-.19*arc);
- stridePose(cycle,gait,bodyY,pitch,tuck,u,paw);
+ stridePose(cycle,gait,bodyY,pitch,tuck,u,paw,rear);
  pose('torso',0,bodyY,pitch,121,182);
  const flick=Math.max(0,Math.sin(t*2.1))**9;
- pose('tail',0,0,8*breath+24*flick+run*22+gait*9*Math.sin(angle-.6)+16*arc,65,157);
- pose('head',8*run+5*arc,2*breath,3*breath+4*gait*Math.sin(angle-.85)+6*compress-3*arc,133,133);
- pose('ear',0,0,2-14*flick+6*run+11*arc+7*compress,128,50);
- pose('earFar',0,0,8*Math.sin(t*3.4)-19*arc,177,45);
+ pose('tail',0,0,(8*breath+24*flick+run*22+gait*9*Math.sin(angle-.6)+16*arc)*(1-slump)-28*slump,65,157);
+ pose('head',8*run+5*arc+14*rear+8*slump,2*breath+12*slump,3*breath+4*gait*Math.sin(angle-.85)+6*compress-3*arc-6*rear+15*slump,133,133);
+ pose('ear',0,0,2-14*flick+6*run+11*arc+7*compress-35*slump+20*rear,128,50);
+ pose('earFar',0,0,8*Math.sin(t*3.4)-19*arc+52*slump,177,45);
  pose('forelock',0,0,-5*run+4*gait*Math.sin(angle-.7)-6*arc,166,45);
  // 骑手以坐骨为支点。头和手稍晚跟上马背，起跳时前倾，落地屈身。
  const chuckle=$('rider').classList.contains('delighted')?Math.sin(tau*t*8):0;
  const seat=5*gait*Math.sin(angle-.85)-3*gait-4*arc+4*compress+2.7*chuckle;
  const lean=2+3*run+3*gait*Math.sin(angle+.3)+5*gather+7*arc+5*compress;
- pose('saddle',13-4*run,seat,lean,59,147);
+ pose('saddle',13-4*run+4*shock,seat+7*slump,lean+9*rear+12*slump,59,147);
  pose('boot',0,0,4*breath+9*gait*Math.cos(angle-.6)+19*arc,61,142);
- pose('arm',0,0,-3*breath+6*gait*Math.cos(angle+.7)-12*arc+5*compress,0,60);
+ pose('arm',-14*slump,-4*slump,-3*breath+6*gait*Math.cos(angle+.7)-12*arc+5*compress-128*slump,0,60);
+ pose('farArm',-6*slump,0,-131*slump,78,60);
  const glance=Math.cos(t*1.1);
- pose('face',-3*run-3*arc,-1.6*breath,-lean*.65-pitch*.55+3.4*glance+6*u*arc,40,39);
+ pose('face',-3*run-3*arc-9*slump,-1.6*breath+18*slump,-lean*.65-pitch*.55+3.4*glance+6*u*arc+10*slump+5*shock,40,39);
+ pose('glasses',0,7*slip,8*slip,41,16);
+ pose('lostEyes',0,7*slip,8*slip,41,16);
+ pose('tears',0,slip*(6+3*Math.sin(t*7)),0,0,0);
  pose('curls',0,-2*arc-1.7*gait*Math.sin(angle-1.3),-2*run-3*arc,36,0);
  $('riderEyes').classList.toggle('shut',t%3.8>3.65||compress>.76);
  $('horseEyes').classList.toggle('shut',t%4.6>4.44||gather>.84);
  pose('riderLook',free?2.8*glance:1.5,free?1.4*breath:arc*3-1,0,0,0);
  pose('horseLook',free?5*Math.sin(t*1.2):2*run,arc*6-2*gather,0,0,0);
- reins(21-10*run+3*breath-9*arc);
+ reins(21-10*run+3*breath-9*arc,slump);
  if(!free){
   const step=lap*steps+Math.floor(cycle);
   const center=centerX+x;
@@ -930,9 +1044,9 @@ function ride(t){
 window.addEventListener('resize',()=>{if(state==='intro'||state==='playing')measureField()});
 function update(now){
  const dt=advance(now);
- const pace=hp>650?1:hp>300?1.22:1.46;
+ const pace=zeroAt===null?(valuation>650?1:valuation>300?1.22:1.46):trot(time-rearAt);
  phase+=dt*pace*(time<slowUntil ? .45 : 1)/Math.max(2.55,steps/2.6);
- if(phase>=nextLeap){
+ if(zeroAt===null&&phase>=nextLeap){
   takeoff=time+.18;
   flight=.64+.16*Math.random();
   nextLeap=Math.floor(phase)+(Math.random()<.4?1:2)+.22+.15*Math.random();
@@ -958,12 +1072,15 @@ function stopRound(mode){
  const paused=mode==='paused',record=hits>me.minuteBest;
  if(!paused){
   me.minuteBest=Math.max(me.minuteBest,hits);
-  if(rounds>0&&shots===hits)me.perfect=true;
-  save();hud();beep(380,1100);
+  if(zeroAt!==null){
+   if(shots===hits)me.perfect=true;
+   me.fastestZero=Math.min(me.fastestZero??duration,zeroAt);
+  }
+  save();hud();beep(440,330);
   if(me.queue.length)sync();
  }
  const headline=paused?'暂停 · 还剩 '+Math.ceil(duration-time)+' 秒':record?'一分钟新纪录！':'一分钟结束！';
- $('result').innerHTML='<strong>'+headline+'</strong>命中 '+hits+'/'+shots+'　最高连击 '+best+'<br>击退 '+rounds+' 轮　个人最佳 '+me.minuteBest+' 次';
+ $('result').innerHTML='<strong>'+headline+'</strong>'+valuationReport()+'<br>命中 '+hits+' 次　最高连击 '+best+'<br>个人最佳 '+me.minuteBest+' 次';
  $('go').textContent=paused?'继续':'再玩一分钟';
 }
 function pauseRound(){
@@ -980,7 +1097,7 @@ function clearPose(){
  for(const id of ['neck','rider','bounce'])$(id).getAnimations().forEach(a=>a.cancel());
 }
 $('home').onclick=()=>{
- state='intro';game.className='';clearPose();pony.removeAttribute('style');
+ state='intro';zeroAt=null;game.className='';clearPose();pony.removeAttribute('style');
  measureField();tick(performance.now());
  chain=deadline=0;if(!data)eventEnd=0;hint('无限解压 · 点 Dario 或马');
 };
@@ -989,11 +1106,13 @@ $('challenge').onclick=$('go').onclick=()=>{
  cancelAnimationFrame(frame);clearPose();clearTimeout(resetTip);
  game.querySelectorAll('.pop,.particle,.crack').forEach(el=>el.remove());
  if(state!=='paused'){
-  time=shots=hits=streak=best=lock=rounds=slowUntil=0;hp=1000;energy=5;funded=false;
+  time=shots=hits=streak=best=lock=slowUntil=0;energy=5;
+  zeroAt=null;valuation=lowest=chartPeak=initialValue;historyPoints=[];markPrice(0);
   phase=.06;nextLeap=.34;takeoff=-2;flight=.7;lastStep=0;wasAirborne=false;
-  say('60 秒内尽量多命中 · 每击消耗一格额度');
+  say('估值每秒增长 '+growth+' 亿，归零后继续计数');
  }
  state='playing';game.className='round playing';$('notice').hidden=$('pause').hidden=false;
+ game.classList.toggle('bankrupt',zeroAt!==null);
  lastTime=performance.now();hud();measureField();ride(time);frame=requestAnimationFrame(tick);beep(280,620);
 };
 $('pause').onclick=pauseRound;
@@ -1017,13 +1136,13 @@ game.onpointerdown=e=>{
   if(equipped.id==='tomato')damage+=15;
   if(equipped.id==='poop')slowUntil=time+1.2;
   if(equipped.id==='whip'&&streak%3===0)damage+=60;
-  hp=Math.max(0,hp-damage);
+  damage=Math.min(valuation,damage);
+  if(damage>0){
+   valuation-=damage;markPrice(time);
+   if(valuation===0)bankruptcy();
+  }
   credit(streak);impact(e,target,streak,damage);
-  if(!hp){
-   rounds++;me.knockouts++;hp=1000;funded=false;save();
-   say('已击退 '+rounds+' 轮！马顾问又回来了。');beep(400,960);
-  }else if(!funded&&hp<=500){funded=true;hp+=150;say('新一轮融资到账！估值 +150 亿')}
-  else if(hits===4&&target.id==='neck')say('马顾问：你怎么还有额度？');
+  if(zeroAt===null&&hits===4&&target.id==='neck')say('马顾问：你怎么还有额度？');
  }else{streak=0;popAt(e.clientX,e.clientY,'落空');beep(180,120);save()}
  hud();
 };
