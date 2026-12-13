@@ -3,6 +3,9 @@ const teams = new Set('散户,Claude Pro,Claude Max,Claude Code,API 用户,被�
 const regions = new Set('未选择,中国,美国,日本,新加坡,韩国,英国,德国,法国,加拿大,澳大利亚,印度,意大利,巴西,马来西亚,其他'.split(','))
 const token = x => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x)
 const alias = player => '玩家' + player.slice(0, 10)
+const groups = new Set(['team', 'region', 'player'])
+const periods = new Set([1, 7, 0])
+const receiptLifetime = 7 * 86400
 
 function reply(body, status = 200) {
   return Response.json(body, {status, headers: {'Cache-Control': 'no-store'}})
@@ -13,17 +16,32 @@ async function playerId(id) {
   return Array.from(new Uint8Array(bytes, 0, 16), n => n.toString(16).padStart(2, '0')).join('')
 }
 
-async function leaderboard(db, {id, batch, detail}) {
+async function leaderboard(db, {id, batch, detail, group, days}, origin, ctx) {
   const player = await playerId(id)
   const now = Math.floor(Date.now() / 1000)
   const today = Math.floor((now + 28800) / 86400)
+  const expired = batch && batch.sentAt < now - receiptLifetime
+  // 只缓存当前榜单的公开行，不能把个人代号、在线数或写入确认一起缓存。
+  const cache = caches.default
+  let key, rows
+  if (detail) {
+    key = new Request(origin + '/board-cache/v1/' + today + '/' + days + '/' + group + '/' + Math.floor(now / 20))
+    if (!batch) {
+      try {
+        const cached = await cache.match(key)
+        if (cached) rows = await cached.json()
+      } catch (error) {
+        console.warn('读取榜单缓存失败', error.message)
+      }
+    }
+  }
   const statements = [
     db.prepare(`INSERT INTO pasture_online(player, seen) VALUES (?, ?)
       ON CONFLICT(player) DO UPDATE SET seen = excluded.seen
-      WHERE pasture_online.seen < excluded.seen`).bind(player, now)
+      WHERE pasture_online.seen <= excluded.seen - 8`).bind(player, now)
   ]
 
-  if (batch) {
+  if (batch && !expired) {
     // 同一事务内先更新两个计数，再记批次。重试只返回已确认的成绩。
     const accept = `NOT EXISTS (SELECT 1 FROM pasture_batches WHERE player = ?1 AND token = ?2)
       AND (SELECT COALESCE(SUM(hits), 0) FROM pasture_batches
@@ -40,39 +58,40 @@ async function leaderboard(db, {id, batch, detail}) {
       db.prepare('SELECT 1 FROM pasture_batches WHERE player = ? AND token = ?').bind(player, batch.key)
     )
   }
+  const receipt = statements.length - 1
+  // 仅清理临时信息。每次最多回收一小批，历史成绩和总数保留。
+  statements.push(
+    db.prepare(`DELETE FROM pasture_online WHERE rowid IN
+      (SELECT rowid FROM pasture_online WHERE seen < ? ORDER BY seen LIMIT 8)`).bind(now - 86400),
+    db.prepare(`DELETE FROM pasture_batches WHERE rowid IN
+      (SELECT rowid FROM pasture_batches WHERE received < ? ORDER BY received LIMIT 16)`).bind(now - receiptLifetime - 600)
+  )
   const summary = statements.length
   statements.push(db.prepare(`SELECT hits AS total,
     (SELECT COUNT(*) FROM pasture_online WHERE seen >= ?) AS online FROM pasture_total WHERE id = 1`).bind(now - 30))
-  const periods = [1, 7, 0]
-  const groups = ['team', 'region', 'player']
-  if (detail !== false) {
-    for (const days of periods) {
-      for (const group of groups) {
-        statements.push(db.prepare(`SELECT ${group} AS label, SUM(hits) AS score FROM pasture_scores
-          WHERE day >= ? GROUP BY ${group} ORDER BY score DESC, label LIMIT 50`).bind(days ? today - days + 1 : 0))
-      }
-    }
+  if (detail && !rows) {
+    statements.push(db.prepare(`SELECT ${group} AS label, SUM(hits) AS score FROM pasture_scores
+      WHERE day >= ? GROUP BY ${group} ORDER BY score DESC, label LIMIT 50`).bind(days ? today - days + 1 : 0))
   }
   const result = await db.batch(statements)
-  if (batch && !result[summary - 1].results.length) return reply({error:'请稍后再同步'}, 429)
+  if (batch && !expired && !result[receipt].results.length) return reply({error:'请稍后再同步'}, 429)
   const counts = result[summary].results[0]
   if (!counts) return reply({error:'请完成数据库初始化'}, 503)
   const response = {...counts, alias:alias(player), now}
-  if (detail !== false) {
-    let i = summary + 1
-    response.boards = {}
-    for (const days of periods) {
-      const board = response.boards[days] = {}
-      for (const group of groups) {
-        board[group] = result[i++].results.map(row => [group === 'player' ? alias(row.label) : row.label, row.score])
-      }
+  if (expired) response.expired = true
+  if (detail) {
+    if (!rows) {
+      rows = result[summary + 1].results.map(row => [group === 'player' ? alias(row.label) : row.label, row.score])
+      const snapshot = Response.json(rows, {headers:{'Cache-Control':'public, max-age=20'}})
+      ctx.waitUntil(cache.put(key, snapshot).catch(error => console.warn('保存榜单缓存失败', error.message)))
     }
+    response.boards = {[days]:{[group]:rows}}
   }
   return reply(response)
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url)
     if (url.pathname === '/leaderboard/') return Response.redirect(new URL('/leaderboard', url), 302)
     if (url.pathname === '/leaderboard') return env.ASSETS.fetch(new Request(new URL('/', url), request))
@@ -104,14 +123,16 @@ export default {
       return reply({error:'无法解析请求'}, 400)
     }
     const batch = payload?.batch
-    if (!token(payload?.id) || (payload.detail !== undefined && typeof payload.detail !== 'boolean') ||
+    if (!token(payload?.id) || typeof payload.detail !== 'boolean' ||
+        (payload.detail && (!groups.has(payload.group) || !periods.has(payload.days))) ||
         (batch != null && (!token(batch.key) || !Number.isInteger(batch.n) || batch.n < 1 || batch.n > 100 ||
+         !Number.isSafeInteger(batch.sentAt) || batch.sentAt > Math.floor(Date.now()/1000) + 600 ||
          !teams.has(batch.team) || !regions.has(batch.region)))) {
       return reply({error:'无效的成绩'}, 400)
     }
     if (!env.DB) return reply({error:'尚未绑定 DB'}, 503)
     try {
-      return await leaderboard(env.DB, payload)
+      return await leaderboard(env.DB, payload, url.origin, ctx)
     } catch (error) {
       console.error('榜单读写失败', error.message)
       return reply({error:'榜单暂时不可用'}, 503)

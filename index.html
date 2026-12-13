@@ -406,7 +406,7 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  <section id="history"><div id="records"></div><button id="share">复制战报</button><button id="image">保存战绩图</button><canvas id="card" width="720" height="640" hidden></canvas></section>
  <section id="board"><p id="status"></p><label>阵营 <select id="team"></select></label><label> 地区 <select id="region"></select></label><hr>
  <select id="group" aria-label="榜单"><option value="team">阵营榜</option><option value="region">地区榜</option><option value="player">个人榜</option></select>
- <select id="days" aria-label="时间"><option value="1">今日</option><option value="7">近七天</option><option value="0">历史累计</option></select><div id="rows"></div><small>按命中数排名 · 以北京时间统计<br>在线人数按最近 30 秒活跃的浏览器计<br>阵营与地区自选，变更仅影响之后的命中</small></section>
+ <select id="days" aria-label="时间"><option value="1">今日</option><option value="7">近七天</option><option value="0">历史累计</option></select><div id="rows"></div><small>按命中数排名 · 北京时间 · 榜单定期刷新<br>在线人数按最近 30 秒活跃的浏览器计<br>阵营与地区自选，变更仅影响之后的命中</small></section>
 </dialog>
 <script>
 const $=id=>document.getElementById(id), game=$('game'), pony=$('pony');
@@ -768,6 +768,7 @@ function stopRound(mode){
   me.minuteBest=Math.max(me.minuteBest,hits);
   if(rounds>0&&shots===hits)me.perfect=true;
   save();hud();beep(380,1100);
+  if(me.queue.length)sync();
  }
  const headline=paused?'暂停 · 还剩 '+Math.ceil(duration-time)+' 秒':record?'一分钟新纪录！':'一分钟结束！';
  $('result').innerHTML='<strong>'+headline+'</strong>命中 '+hits+'/'+shots+'　最高连击 '+best+'<br>击退 '+rounds+' 轮　个人最佳 '+me.minuteBest+' 次';
@@ -834,7 +835,8 @@ game.onpointerdown=e=>{
 
 const hosted=location.protocol.startsWith('http');
 const boardOpen=()=>$('panel').open&&!$('board').hidden;
-let data=null,busy=false,inflight=null;
+let data=null,busy=false,inflight=null,syncAgain=false,syncTimer;
+let retryAt=0,failed=false;
 function counter(){
  today();$('counter').textContent=(data?`全服 ${data.total.toLocaleString()} · `:`今日 ${me.today} · `)+`我的累计 ${me.total.toLocaleString()}`;
 }
@@ -844,6 +846,7 @@ function credit(count){
   const prev=me.queue.at(-1);
   if(prev&&prev!==inflight&&!prev.sent&&prev.team===me.team&&prev.region===me.region&&prev.n<100)prev.n++;
   else me.queue.push({key:uid(),team:me.team,region:me.region,n:1});
+  if(me.queue.at(-1).n===100)sync();
  }
  counter();save();
 }
@@ -853,13 +856,13 @@ for(const [field,values] of Object.entries({team:'散户,Claude Pro,Claude Max,C
  select.value=me[field];select.onchange=()=>{me[field]=select.value;save();renderBoard()};
 }
 function renderBoard(){
- $('status').textContent=data?`全服 ${data.total} 次 · ${data.online} 人在线 · 我是 ${data.alias}`:hosted?'等待连接牧场服务…':'离线模式 · 启动 server.py 可参与共享榜单';
+ $('status').textContent=data?`全服 ${data.total} 次 · ${data.online} 人在线 · 我是 ${data.alias}`:failed?'榜单暂不可用，稍后自动重试。可以继续玩。':hosted?'等待连接牧场服务…':'离线模式 · 启动 server.py 可参与共享榜单';
  $('rows').replaceChildren();
- if(!data?.boards){
+ const group=$('group').value,rows=data?.boards?.[$('days').value]?.[group];
+ if(!rows){
   if(data)$('rows').textContent='正在获取榜单…';
   return;
  }
- const group=$('group').value,rows=data.boards[$('days').value][group];
  if(!rows.length)$('rows').textContent='还没有记录，来投第一颗番茄吧！';
  rows.forEach(([name,n],i)=>{
   const row=document.createElement('div'),value=document.createElement('b');
@@ -867,19 +870,31 @@ function renderBoard(){
   value.textContent=n.toLocaleString();row.append(value);$('rows').append(row);
  });
 }
-$('group').onchange=$('days').onchange=renderBoard;
+$('group').onchange=$('days').onchange=()=>{
+ renderBoard();
+ if(busy||!data?.boards?.[$('days').value]?.[$('group').value])sync();
+};
 async function sync(){
- if(!hosted||busy)return;
+ if(!hosted||Date.now()<retryAt)return;
+ if(busy){syncAgain=true;return}
+ clearTimeout(syncTimer);
  const detail=boardOpen();
+ const group=$('group').value,days=Number($('days').value);
+ const queued=me.queue.length;
  busy=true;inflight=me.queue[0];
- if(inflight){inflight.sent=true;save()}
+ if(inflight){
+  inflight.sent=true;
+  inflight.sentAt??=Math.floor(Date.now()/1000);
+  save();
+ }
  try{
-  const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,batch:inflight,detail}),keepalive:true,signal:AbortSignal.timeout(6000)});
+  const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,batch:inflight,detail,group,days}),keepalive:true,signal:AbortSignal.timeout(6000)});
   if(!res.ok)throw Error('榜单请求失败 '+res.status);
   const result=await res.json();
-  if(!Number.isSafeInteger(result.total)||!Number.isSafeInteger(result.online)||!Number.isSafeInteger(result.now)||typeof result.alias!=='string'||(detail&&!result.boards))throw Error('排行榜数据不完整');
-  data=result;
+  if(!Number.isSafeInteger(result.total)||!Number.isSafeInteger(result.online)||!Number.isSafeInteger(result.now)||typeof result.alias!=='string'||(detail&&!Array.isArray(result.boards?.[days]?.[group])))throw Error('排行榜数据不完整');
+  data=result;failed=false;retryAt=0;
   if(inflight){me.queue.shift();save()}
+  if(result.expired)hint('超过 7 天的旧批次保留本机记录，不重复上榜');
   $('network').textContent=`${data.online} 人在线 · ${me.team}`;
   const period=Math.floor(data.now/30);
   if(sync.period!==period){
@@ -887,14 +902,16 @@ async function sync(){
   }
   $('network').textContent+= ' · '+['长连击','马休息','双倍特效'][eventType];
  }catch(error){
-  data=null;$('network').textContent='榜单未连接 · 稍后重试';
+  data=null;retryAt=Date.now()+(failed?60000:20000);failed=true;
+  $('network').textContent='榜单未连接 · 稍后重试';
   console.warn('牧场同步未完成',error);
  }finally{
+  const drain=me.queue.length&&(queued>1||me.queue[0].sent||me.queue[0].n===100||detail||document.hidden);
+  const again=syncAgain;syncAgain=false;
   busy=false;inflight=null;counter();
-  if(boardOpen()){
-   renderBoard();
-   if(!detail&&!data?.boards)sync();
-  }
+  if(boardOpen())renderBoard();
+  if(!failed&&(again||drain))sync();
+  else if(!document.hidden)syncTimer=setTimeout(sync,failed?Math.max(0,retryAt-Date.now()):20000);
  }
 }
 toolbar();counter();save();
@@ -902,9 +919,12 @@ measureField();tick(performance.now());
 if(location.pathname==='/leaderboard')showPanel(true);
 else if(hosted){$('network').textContent='连接牧场中…';sync()}
 if(hosted){
- setInterval(()=>{if(!document.hidden&&me.queue.length)sync()},4000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden||me.queue.length)sync()});
-}
-setInterval(()=>{if(!document.hidden){counter();sync()}},12000);
+ document.addEventListener('visibilitychange',()=>{
+  clearTimeout(syncTimer);
+  if(document.hidden){if(me.queue.length)sync()}
+  else if(Date.now()<retryAt)syncTimer=setTimeout(sync,retryAt-Date.now());
+  else sync();
+ });
+}else setInterval(counter,20000);
 </script>
 </html>
