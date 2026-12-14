@@ -523,7 +523,7 @@ const tools=[
  {id:'poop',icon:'iPoop',name:'大粪',hit:'臭晕',effect:'臭得直晃头',bonus:'让马减速 1.2 秒',colors:['#91512f','#adcc42'],line:'申请远程办公！',riderHit:'捂鼻',riderLine:'快清空缓存！',encore:'捂好鼻子了，继续！'},
  {id:'whip',icon:'iWhip',name:'鞭子',hit:'啪！',effect:'马惊起跳',bonus:'每 3 连击额外扣 60 亿',colors:['#ffdb28','#fffdee'],line:'马上加急！',riderHit:'一激灵',riderLine:'哎哟！',encore:'刚才那下能重试吗？'}
 ];
-let audio, sound=true, state='intro', frame, valuation, energy, lock, hits, shots, streak, best, phase, until, slowUntil;
+let audio, sound=true, state='intro', frame, valuation, energy, lock, hits, shots, streak, best, until, slowUntil;
 const initialValue=2500,growth=60;
 let zeroAt=null,rearAt,lowest,chartPeak,historyPoints=[];
 let chain=0,deadline=0,resetTip,eventEnd=0,eventType=-1;
@@ -1823,11 +1823,15 @@ $('sound').onclick=()=>{
 const duration=60;
 let time=0,lastTime=0;
 function advance(now=performance.now()){
- if(state!=='playing')return 0;
  now=Math.max(lastTime,now);
  const before=time;
- time=Math.min(duration,time+(now-lastTime)/1000);
+ const dt=(now-lastTime)/1000;
  lastTime=now;
+ if(state==='intro'){
+  time+=Math.min(.1,dt);
+  return time-before;
+ }
+ time=Math.min(duration,time+dt);
  // 只按本局已走过的整秒增长。掉帧时补齐整秒，首次归零后永久停在零。
  const seconds=Math.floor(time)-Math.floor(before);
  if(seconds>0){
@@ -1872,15 +1876,15 @@ function hud(){
  else if(time>=until)$('msg').textContent=zeroAt===null?equipped.name+' · '+equipped.bonus:'估值已锁定 0 亿 · 继续连击';
 }
 // 马蹄底线在图内 y=244。把它固定在草地上，跳跃位移只施加到角色。
-let rangeX,ground,unit,steps,stride,clearance,centerX,gravity;
+let ground,unit,clearance,centerX,gravity;
 let takeoff,flight,nextLeap,lastStep,wasAirborne;
-const tau=2*Math.PI;
-// 无限模式用马身坐标累计路程。近处草地和马蹄共用这段路程，避免变速时打滑。
+const tau=2*Math.PI,stride=206;
+// 两种模式共用前进路程，近处草地与支撑蹄同步后移。
 const scenery=[
  ['skyBand',.045,1400],['hills',.12,1400],['pasture',.25,1400],
  ['ridge',.38,1400],['fence',.68,142],['turf',.83,1400],['flowers',1,246]
 ];
-const trail={};
+const trail={scroll:0};
 let sceneScale,followRoom,sideBubble;
 function scrollScene(distance){
  for(const [id,factor,period] of scenery){
@@ -1894,50 +1898,49 @@ function measureField(){
  ground=Math.min(h*(free ? .72 : .755),bottom-Math.max(12,h*.038));
  pony.style.top=(ground-(244-103)*unit)+'px';
  centerX=game.clientWidth/2;
- gravity=(free?2.1:2.72)*h;
- rangeX=Math.max(0,centerX-172*unit-6);
+ gravity=2.1*h;
+ const rangeX=Math.max(0,centerX-172*unit-6);
+ sceneScale=Math.max(game.clientWidth/1400,h/800);
+ followRoom=Math.min(1,rangeX/(unit*72));
  if(free){
-  stride=206;
-  sceneScale=Math.max(game.clientWidth/1400,h/800);
-  followRoom=Math.min(1,rangeX/(unit*72));
   sideBubble=h<=520||(game.clientWidth>880&&game.clientWidth>h);
   // 窄屏气泡位于马耳上方，卷发位于计数器下方。
   const hairLimit=$('counter').getBoundingClientRect().bottom+342*unit;
   const earLimit=sideBubble?0:$('bubble').getBoundingClientRect().bottom+252*unit;
   clearance=Math.max(0,ground-Math.max(hairLimit,earLimit)-8);
  }else{
-  steps=Math.max(2,Math.round(2*rangeX/(206*unit)));
-  stride=2*rangeX/(steps*unit);
-  clearance=Math.max(0,ground-$('hud').getBoundingClientRect().bottom-325*unit-13);
+  clearance=Math.max(0,ground-$('hud').getBoundingClientRect().bottom-342*unit-8);
  }
 }
-function startTrail(){
+function startTrail(resume=false){
  measureField();
- const speed=1.45+Math.random()*.85;
- Object.assign(trail,{last:performance.now(),time:0,cycle:0,scroll:0,offset:0,speed,target:speed,change:1+Math.random()});
- takeoff=-2;flight=.6;nextLeap=1.15+Math.random()*1.5;
- lastStep=0;wasAirborne=false;
- tick(trail.last);
-}
-function advanceTrail(now){
- const dt=Math.min(.1,Math.max(0,(now-trail.last)/1000));
- trail.last=now;
- trail.time+=dt;
- if(trail.time>=trail.change){
-  trail.target=trail.speed<2 ? 2.2+Math.random()*.72 : 1.18+Math.random()*.64;
-  trail.change=trail.time+1.4+Math.random()*2.1;
+ if(!resume){
+  const speed=1.45+Math.random()*.85;
+  Object.assign(trail,{cycle:0,offset:0,speed,pace:speed,target:speed,change:1+Math.random()});
+  takeoff=-2;flight=.6;nextLeap=1.15+Math.random()*1.5;
+  lastStep=0;wasAirborne=false;
  }
- // 起跳后保持水平速度，落地后再平滑变速。
- const inAir=trail.time>=takeoff&&trail.time<takeoff+flight;
- if(!inAir)trail.speed+=(trail.target-trail.speed)*(1-Math.exp(-dt/.46));
+ lastTime=performance.now();
+ tick(lastTime);
+}
+function advanceTrail(dt){
+ const broke=zeroAt!==null;
+ if(!broke&&time>=trail.change){
+  trail.target=trail.pace<2 ? 2.2+Math.random()*.72 : 1.18+Math.random()*.64;
+  trail.change=time+1.4+Math.random()*2.1;
+ }
+ // 随机变速只在落地后生效。道具减速同时作用于步频和地面。
+ const inAir=time>=takeoff&&time<takeoff+flight;
+ if(!broke&&!inAir)trail.pace+=(trail.target-trail.pace)*(1-Math.exp(-dt/.46));
+ const slow=state==='playing'&&time<slowUntil ? .45 : 1;
+ trail.speed=(broke?trot(time-rearAt):trail.pace)*slow;
  const step=trail.speed*dt,oldOffset=trail.offset;
  trail.cycle+=step;
- const targetX=(trail.speed-2.35)*56*followRoom;
- trail.offset+=(targetX-oldOffset)*(1-Math.exp(-dt/.45));
+ const targetX=(trail.pace-2.35)*56*followRoom;
+ if(!broke)trail.offset+=(targetX-oldOffset)*(1-Math.exp(-dt*slow/.45));
  trail.scroll+=(stride*step-(trail.offset-oldOffset))*unit/sceneScale;
- scrollScene(trail.scroll);
- if(trail.time>=nextLeap){
-  takeoff=trail.time+.18;
+ if(!broke&&time>=nextLeap){
+  takeoff=time+.18;
   const height=Math.min(clearance,game.clientHeight*.15)*(.47+Math.random()*.53);
   flight=Math.sqrt(8*Math.max(1,height)/gravity);
   nextLeap=takeoff+flight+1.25+Math.random()*2.85;
@@ -1948,7 +1951,7 @@ function dust(x,direction,n){
   const puff=document.createElement('span');
   puff.className='dust';puff.style.left=x+'px';puff.style.top=ground-4+'px';
   game.insertBefore(puff,pony);
-  const dx=(direction*(18+i*10)-(state==='intro'?trail.speed*stride*.22:0))*unit,dy=(i%3+1)*10*unit;
+  const dx=(direction*(18+i*10)-trail.speed*stride*.22)*unit,dy=(i%3+1)*10*unit;
   puff.animate([{transform:'scale(.4)'},{transform:'translate('+dx+'px,-'+dy+'px) scale(1.25)',opacity:0}],{duration:300+i*44}).onfinish=()=>puff.remove();
  }
 }
@@ -2000,12 +2003,12 @@ function pose(id,x,y,angle,cx,cy){
 }
 // 先落地、急停、扬蹄，再恢复成慢步。用游戏时间保证暂停时姿势也停住。
 function trot(age){
- if(age<=0)return 1.46;
- if(age<.24)return 1.46*(1-age/.24);
- return .55*Math.max(0,Math.min(1,(age-1.45)/.65));
+ if(age<=0)return trail.pace;
+ if(age<.24)return trail.pace*(1-age/.24);
+ return .8*Math.max(0,Math.min(1,(age-1.45)/.65));
 }
 function ride(t){
- const free=state==='intro',lap=free?0:Math.floor(phase),p=free?0:phase-lap;
+ const free=state==='intro';
  const broke=!free&&zeroAt!==null;
  const elapsed=broke?t-zeroAt:0,age=broke?t-rearAt:0;
  const rear=age>.12&&age<1.04?Math.sin(Math.PI*(age-.12)/.92)**2:0;
@@ -2017,13 +2020,10 @@ function ride(t){
   const stamp=Math.max(0,1-elapsed/.28);
   $('stamp').style.transform='rotate(-11deg) scale('+(1+stamp*stamp*.65)+')';
  }
- const dir=free?1:lap%2?-1:1;
- // 只在限时模式折返。无限模式的镜头始终跟着向右奔跑的马。
- const turn=.11;
- const s=(p<turn?p*p/(2*turn):p>1-turn?1-turn-(1-p)**2/(2*turn):p-turn/2)/(1-turn);
- const run=free?1:Math.min(1,p/turn,(1-p)/turn)*(broke?Math.min(1,trot(age)*1.75):1);
- const x=free?trail.offset*unit:dir*rangeX*(2*s-1);
- const cycle=free?trail.cycle:s*steps,angle=tau*cycle;
+ scrollScene(trail.scroll);
+ const run=broke?Math.min(1,trot(age)/.8):1;
+ const x=trail.offset*unit;
+ const cycle=trail.cycle,angle=tau*cycle;
  const lead=t-takeoff;
  const u=Math.min(1,Math.max(0,lead/flight));
  const arc=4*u*(1-u),airborne=arc>0;
@@ -2039,7 +2039,7 @@ function ride(t){
  const pitch=gait*3.4*Math.cos(angle)+3*gather-12*Math.sin(tau*u)*arc+4*compress-22*rear;
  const mode=airborne?'air':gather?'gather':compress?'land':'run';
  if(pony.dataset.pose!==mode)pony.dataset.pose=mode;
- pony.style.transform='translate('+x+'px,'+(-height)+'px) scaleX('+dir+')';
+ pony.style.transform='translate('+x+'px,'+(-height)+'px)';
  if(free)$('bubble').style.translate=sideBubble?x+'px '+(-height*.42)+'px':'none';
  $('shadow').setAttribute('cy',244+height/unit);
  $('shadow').setAttribute('rx',105-36*arc);
@@ -2071,33 +2071,26 @@ function ride(t){
  pose('riderLook',free?2.8*glance:1.5,free?1.4*breath:arc*3-1,0,0,0);
  pose('horseLook',free?5*Math.sin(t*1.2):2*run,arc*6-2*gather,0,0,0);
  reins(21-10*run+3*breath-9*arc,slump);
- const step=free?Math.floor(cycle):lap*steps+Math.floor(cycle);
+ const step=Math.floor(cycle);
  const center=centerX+x;
  if(wasAirborne&&!airborne){
   dust(center+58*unit,1,4);dust(center-37*unit,-1,3);
- }else if(step!==lastStep&&!airborne&&run>.4) dust(center-dir*72*unit,-dir,2);
+ }else if(step!==lastStep&&!airborne&&run>.4) dust(center-72*unit,-1,2);
  lastStep=step;wasAirborne=airborne;
 }
 window.addEventListener('resize',()=>{if(state==='intro'||state==='playing')measureField()});
 function update(now){
  const dt=advance(now);
- const pace=zeroAt===null?(valuation>650?1:valuation>300?1.22:1.46):trot(time-rearAt);
- phase+=dt*pace*(time<slowUntil ? .45 : 1)/Math.max(2.55,steps/2.6);
- if(zeroAt===null&&phase>=nextLeap){
-  takeoff=time+.18;
-  flight=.64+.16*Math.random();
-  nextLeap=Math.floor(phase)+(Math.random()<.4?1:2)+.22+.15*Math.random();
- }
+ advanceTrail(dt);
+ if(state==='intro')return true;
  energy=Math.min(5,energy+dt*1.6);
  if(time===duration){stopRound('done');return false}
  return true;
 }
 function tick(now){
- if(state==='intro'){advanceTrail(now);ride(trail.time)}
- else{
-  if(state!=='playing'||!update(now))return;
-  ride(time);hud();
- }
+ if((state!=='intro'&&state!=='playing')||!update(now))return;
+ ride(time);
+ if(state==='playing')hud();
  frame=requestAnimationFrame(tick);
 }
 function stopRound(mode){
@@ -2134,7 +2127,7 @@ function clearPose(){
  for(const id of ['neck','rider','bounce'])$(id).getAnimations().forEach(a=>a.cancel());
 }
 $('home').onclick=()=>{
- state='intro';zeroAt=null;game.className='';clearPose();pony.removeAttribute('style');
+ state='intro';time=0;zeroAt=null;game.className='';clearPose();pony.removeAttribute('style');
  startTrail();
  chain=deadline=0;if(!data)eventEnd=0;hint('无限解压 · 点 Dario 或马');
 };
@@ -2142,16 +2135,15 @@ $('challenge').onclick=$('go').onclick=()=>{
  silence();
  cancelAnimationFrame(frame);clearPose();clearTimeout(resetTip);
  game.querySelectorAll('.pop,.particle,.crack,.dust').forEach(el=>el.remove());
- if(state!=='paused'){
-  scrollScene(0);
+ const resume=state==='paused';
+ if(!resume){
   time=shots=hits=streak=best=lock=slowUntil=0;energy=5;
   zeroAt=null;valuation=lowest=chartPeak=initialValue;historyPoints=[];markPrice(0);
-  phase=.06;nextLeap=.34;takeoff=-2;flight=.7;lastStep=0;wasAirborne=false;
   say('估值每秒增长 '+growth+' 亿，归零后继续计数');
  }
  state='playing';game.className='round playing';$('notice').hidden=$('pause').hidden=false;
  game.classList.toggle('bankrupt',zeroAt!==null);
- lastTime=performance.now();hud();measureField();ride(time);frame=requestAnimationFrame(tick);beep(280,620);
+ hud();startTrail(resume);beep(280,620);
 };
 $('pause').onclick=pauseRound;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseRound();silence()}});
