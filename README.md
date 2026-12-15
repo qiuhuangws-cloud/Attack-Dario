@@ -1,8 +1,10 @@
-# 攻击 Dario 的马 · 免费版
+# 攻击 Dario 的马｜Claude 主题解压小游戏
 
-[开始游戏](https://attack-dario.pages.dev/) · [地区排行榜](https://attack-dario.pages.dev/leaderboard)
+[免费在线玩《攻击 Dario 的马》](https://attack-dario.pages.dev/) · [查看地区排行榜](https://attack-dario.pages.dev/leaderboard)
 
-一款支持鼠标和触屏的中文网页小游戏。点 Dario 或马，鸡蛋、番茄、大粪和鞭子各有不同的动画和台词。四种道具开局就能用。
+等 Claude 额度恢复时，来牧场玩一局。**Attack Dario** 是一款非官方中文网页小游戏，手机和电脑打开就能玩，无需下载。选鸡蛋、番茄、大粪或鞭子，点骑手 Dario 和小马会触发不同的动画和台词。
+
+[![攻击 Dario 的马，橙衣骑手和小马在牧场上奔跑](cover.png)](https://attack-dario.pages.dev/)
 
 ## 玩法
 
@@ -38,13 +40,15 @@ python server.py
 2. 在 Pages 中导入本仓库，选择 `main` 作为生产分支。框架选择 `None`，构建输出目录填 `dist`，使用下面的构建命令。
 
    ```sh
-   mkdir -p dist && cp index.html _worker.js _routes.json dist/
+   mkdir -p dist && cp index.html 404.html robots.txt sitemap.xml icon.png cover.png _worker.js _routes.json dist/
    ```
 
 3. 在生产环境为 Pages 项目绑定第一步创建的 D1 数据库，变量名为 `DB`。保存后重新部署。
 4. 分别用两个浏览器访问网站，检查双方的命中数是否在 `/leaderboard` 汇总。
 
-构建目录只需要上面三个文件。共享计数由 `_worker.js` 处理，路由见 `_routes.json`。直接使用静态托管时，需另行提供 `/api/board` 接口以启用共享榜单。
+使用其他域名部署时，请把 `index.html`、`robots.txt` 和 `sitemap.xml` 中的正式网址改成新站网址。排行榜是首页的弹窗，站点地图只列游戏首页。搜索服务的站点验证文件需由各站点所有者单独配置。
+
+共享计数由 `_worker.js` 处理，路由见 `_routes.json`。直接使用静态托管时，需另行提供 `/api/board` 接口以启用共享榜单。
 
 ## 榜单与数据
 

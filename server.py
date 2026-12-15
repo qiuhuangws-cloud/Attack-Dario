@@ -87,20 +87,29 @@ def leaderboard(payload):
     return response
 
 
+PUBLIC_FILES = {
+    '/robots.txt': 'text/plain', '/sitemap.xml': 'application/xml',
+    '/icon.png': 'image/png', '/cover.png': 'image/png',
+}
+
+
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, body, mime):
-        self.send_response(200)
-        self.send_header('Content-Type', mime + '; charset=utf-8')
+    def reply(self, body, mime, status=200):
+        self.send_response(status)
+        self.send_header('Content-Type', mime if mime == 'image/png' else mime + '; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path.split('?')[0] in ('/', '/index.html', '/leaderboard'):
+        path = self.path.split('?')[0]
+        if path in ('/', '/index.html', '/leaderboard'):
             self.reply((ROOT / 'index.html').read_bytes(), 'text/html')
+        elif path in PUBLIC_FILES:
+            self.reply((ROOT / path[1:]).read_bytes(), PUBLIC_FILES[path])
         else:
-            self.send_error(404)
+            self.reply((ROOT / '404.html').read_bytes(), 'text/html', 404)
 
     def do_POST(self):
         if self.path != '/api/board' or self.headers.get_content_type() != 'application/json':

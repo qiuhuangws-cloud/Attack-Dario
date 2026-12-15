@@ -1,8 +1,62 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>攻击 Dario 的马</title>
+<title>攻击 Dario 的马｜Claude 主题解压小游戏，免费在线玩</title>
+<meta name="description" content="《攻击 Dario 的马》是一款非官方的 Claude 主题网页小游戏。选鸡蛋、番茄、大粪或鞭子，点 Dario 和马看不同反应。无限解压或挑战 60 秒把模拟估值打到零，手机电脑都能免费玩。">
+<link rel="canonical" href="https://attack-dario.pages.dev/">
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="攻击 Dario 的马">
+<meta property="og:url" content="https://attack-dario.pages.dev/">
+<meta property="og:title" content="攻击 Dario 的马｜Claude 主题解压小游戏">
+<meta property="og:description" content="马在跑，估值每秒涨 60 亿。你能在一分钟内把模拟估值打到零吗？还有无限解压模式和地区排行榜。">
+<meta property="og:image" content="https://attack-dario.pages.dev/cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="《攻击 Dario 的马》游戏封面，戴眼镜的橙衣骑手和小马在牧场上奔跑">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="攻击 Dario 的马｜Claude 主题解压小游戏">
+<meta name="twitter:description" content="开局 2500 亿，每秒再涨 60 亿。你能在一分钟内把模拟估值打到零吗？">
+<meta name="twitter:image" content="https://attack-dario.pages.dev/cover.png">
+<meta name="twitter:image:alt" content="戴眼镜的 Dario 骑着小马在牧场上奔跑">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://attack-dario.pages.dev/#website",
+      "url": "https://attack-dario.pages.dev/",
+      "name": "攻击 Dario 的马",
+      "alternateName": "Attack Dario",
+      "inLanguage": "zh-CN"
+    },
+    {
+      "@type": ["VideoGame", "WebApplication"],
+      "@id": "https://attack-dario.pages.dev/#game",
+      "name": "攻击 Dario 的马",
+      "alternateName": "Attack Dario",
+      "url": "https://attack-dario.pages.dev/",
+      "isPartOf": {"@id": "https://attack-dario.pages.dev/#website"},
+      "description": "非官方的 Claude 主题解压小游戏。点击骑手或马触发不同反应，支持无限解压、60 秒挑战和地区排行榜。",
+      "image": "https://attack-dario.pages.dev/cover.png",
+      "inLanguage": "zh-CN",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "browserRequirements": "JavaScript",
+      "playMode": "https://schema.org/SinglePlayer",
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": 0, "priceCurrency": "CNY"}
+    }
+  ]
+}
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#8cd6f4;color:#332236;font:bold 16px 'Microsoft YaHei',sans-serif;user-select:none;overflow:hidden}
@@ -15,6 +69,14 @@ button{transition:transform .13s,background .13s;-webkit-tap-highlight-color:tra
 [hidden],main:not(.round) :is(#hud,#pause,#menu),.round :is(.free,#intro,#bubble,#modes,#tip),.playing #menu,.round:not(.playing) #dock{display:none!important}
 #stats,#tools{display:flex;gap:10px;top:16px;z-index:3}
 #stats{left:17px;flex-direction:column;align-items:flex-start;gap:8px}
+#stats nav{display:flex;gap:7px}
+#how{font-size:clamp(13px,2dvh,15px);padding:0 9px}
+#guide{text-align:left;font-size:15px;font-weight:500;line-height:1.65;user-select:text}
+#guide h2{margin:0 0 10px}
+#guide p{margin:9px 0}
+#guide strong{color:#963520}
+#guide form{text-align:center;margin-top:14px}
+#guide button{background:#ffdb47;font-weight:800;min-width:110px}
 #tools{right:17px}
 #tools button,#rank{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:5px 13px;border-radius:15px;font-size:15px}
 #tools :is(#pause,#sound){width:44px;padding:8px;border-radius:50%}
@@ -176,6 +238,7 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  #result{font-size:14px;padding:10px 24px}
 }
 @media(max-width:630px) and (max-height:520px){
+ #how{padding:0 5px}
  #modes svg,#profile svg{display:none}#items button{width:13vw}#tools #profile{padding:4px}
  #intro h1{font-size:min(5.2vw,8dvh)}
 }
@@ -186,6 +249,9 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
 @media(max-height:520px){#stamp{right:7%;top:18%;font-size:23px}}
 @media(max-width:354px){#brand{display:none}}
 </style>
+</head>
+<body>
+<noscript>《攻击 Dario 的马》是一款免费在线的 Claude 主题解压小游戏。请启用 JavaScript 后刷新页面，即可开始游戏。</noscript>
 <main id="game">
 <svg id="scene" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
  <defs>
@@ -240,7 +306,13 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  <path id="flowers" fill="url(#grass)" d="M0 540H1648V800H0Z"/>
 </svg>
 <div id="intro"><h1>攻击<b>Dario</b>的马</h1><p id="counter"></p></div>
-<div class="free" id="stats"><button id="rank"><svg viewBox="0 0 24 24" fill="#ffc63a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5H2Q2 12 9 12M17 5H22Q22 12 15 12M12 14V20M6 21H18"/><path d="M6 3H18Q18 15 12 15Q6 15 6 3Z"/></svg>排行榜</button><span id="network">离线 · 本机记录</span></div>
+<div class="free" id="stats">
+ <nav aria-label="游戏信息">
+  <button id="rank"><svg viewBox="0 0 24 24" fill="#ffc63a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5H2Q2 12 9 12M17 5H22Q22 12 15 12M12 14V20M6 21H18"/><path d="M6 3H18Q18 15 12 15Q6 15 6 3Z"/></svg>排行榜</button>
+  <button id="how" aria-haspopup="dialog" aria-controls="guide">玩法</button>
+ </nav>
+ <span id="network">离线 · 本机记录</span>
+</div>
 <div id="pony">
 <svg viewBox="-54 -62 324 330" stroke="#322136" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#c77943">
  <ellipse id="shadow" cx="108" cy="244" rx="105" ry="11" fill="#40642e" opacity=".32" stroke="none"/>
@@ -493,7 +565,7 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
 <div id="notice" hidden><span id="msg"></span></div>
 <div id="menu"><div id="result"></div><div><button id="go">再玩一分钟</button><button id="report">战报</button><button id="home">回到无限</button></div></div>
 <div id="dock">
- <div id="tip" aria-live="polite">点 Dario 或马，各有四种反应</div>
+ <div id="tip" aria-live="polite">Claude 解压小游戏 · 点 Dario 或马</div>
  <div id="items" role="group" aria-label="选择道具"></div>
  <div id="modes" role="group" aria-label="选择模式">
   <button id="endless" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 12C-2 -6 -2 30 12 12S26 30 12 12Z"/></svg>无限解压</button>
@@ -501,6 +573,15 @@ dialog{padding:20px;width:min(92vw,440px);border:4px solid;border-radius:22px;co
  </div>
 </div>
 </main>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <h2 id="guideTitle">攻击 Dario 的马怎么玩？</h2>
+ <p>这是一款免费的 Claude 主题网页小游戏。用鼠标或手指选中鸡蛋、番茄、大粪或鞭子，点骑手 Dario 和小马会看到不同反应。马跳起来时也能点中。</p>
+ <p><strong>无限解压</strong>　随时开玩，想玩多久都行。试试接连点几次骑手，听听他怎么回应。</p>
+ <p><strong>限时 60 秒</strong>　Anthropic 的模拟估值从 2500 亿起步，每秒涨 60 亿。命中能压低估值，落空会断连。归零后估值锁定，仍可继续连击，直到时间用完。</p>
+ <p><strong>地区排行榜</strong>　两种模式的命中都计入地区总数。联网游玩时可在排行榜里选择地区，个人纪录在「战绩」里查看。</p>
+ <small>非官方趣味创作，游戏中的估值和台词均为虚构。</small>
+ <form method="dialog"><button>回到游戏</button></form>
+</dialog>
 <dialog id="panel"><button id="close" aria-label="关闭">✕</button><h2 id="title"></h2>
  <section id="history"><div id="records"></div><button id="share">复制战报</button><button id="image">保存战绩图</button><canvas id="card" width="720" height="640" hidden></canvas></section>
  <section id="board">
@@ -565,6 +646,7 @@ function toolbar(){
   $('items').append(btn);
  });
 }
+$('how').onclick=()=>$('guide').showModal();
 $('endless').onclick=()=>hint('无限解压 · 点 Dario 或马');
 
 function showPanel(board){
@@ -2294,4 +2376,5 @@ if(hosted){
  });
 }else setInterval(counter,20000);
 </script>
+</body>
 </html>
